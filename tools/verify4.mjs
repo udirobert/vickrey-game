@@ -60,8 +60,11 @@ const skilledMelt = async (page) => {
     heat = await page.evaluate(() => parseFloat(document.querySelector('.forge-station').dataset.heat));
     if (heat >= 1) break;
   }
+  const ready = await page.evaluate(() => ({ txt: document.querySelector('#melt-btn').textContent, cls: document.querySelector('#melt-btn').className }));
   await page.mouse.up();
-  return page.evaluate(() => ({ res: document.querySelector('.forge-station').dataset.result, v: document.querySelector('.forge-verdict').textContent }));
+  const out = await page.evaluate(() => ({ res: document.querySelector('.forge-station').dataset.result, v: document.querySelector('.forge-verdict').textContent }));
+  out.ready = ready;
+  return out;
 };
 
 const browser = await chromium.launch({ executablePath: EXE });
@@ -122,10 +125,12 @@ const browser = await chromium.launch({ executablePath: EXE });
   ok('no clerk lot1', await page.locator('#clerk').count() === 0);
   ok('no forge-env lot1', await page.locator('#forge-env').count() === 0);
   const gob = await crackedId(page);
-  ok('lot1 crack seen (gobbo)', gob === 'gobbo', `cracked=${gob}`);
+  ok('lot1 crack seen (rotated opener)', ['gobbo', 'braggart', 'count'].includes(gob), `cracked=${gob}`);
   ok('crack-pulse on cracked env', await page.locator(`.rival-env[data-id="${gob}"].crack-pulse`).count() === 1);
   const leg0 = await page.textContent('.table-legend');
   ok('coach legend pre-accuse', leg0.includes('SEAL IS CRACKED') && leg0.includes('TAP IT TO ACCUSE'), leg0.slice(0, 60));
+  const expPro = gob === 'braggart' ? 'SHE SWAPPED HER BID' : 'HE SWAPPED HIS BID';
+  ok('coach legend pronoun', leg0.includes(expPro), `${gob}: ${leg0.slice(0, 90)}`);
   // dead keys must no-op cleanly
   const errsBefore = page.errors.length;
   await page.keyboard.press('c'); await page.keyboard.press('f');
@@ -147,6 +152,7 @@ const browser = await chromium.launch({ executablePath: EXE });
   const why0 = await page.locator('.settle-why').count();
   const coach0 = await page.locator('.settle-coach').count();
   ok('settle-why renders', why0 === 1, why0 ? await page.textContent('.settle-why') : 'missing');
+  ok('lot1 why plants forge', (await page.textContent('.settle-why')).includes('yours to rewrite'), (await page.textContent('.settle-why')).slice(0, 110));
   ok('settle-coach catch bounty', coach0 === 1 && (await page.textContent('.settle-coach')).includes('bounty'), coach0 ? await page.textContent('.settle-coach') : 'missing');
   ok('no quip when coach shows', await page.locator('.settle-quip').count() === 0);
   ok('exactly 4 envelopes in reveal', await page.locator('.r-env').count() === 4);
@@ -194,6 +200,7 @@ const browser = await chromium.launch({ executablePath: EXE });
   ok('lit-crack consistent with crackSeen', lit.crackLit === lit.crackSeen, `seen=${lit.crackSeen} lit=${lit.crackLit}`);
   const tags = await page.evaluate(() => [...document.querySelectorAll('.tell-tag')].map(t => t.textContent.trim()));
   ok('tell-tags show cue text', tags.some(t => t.length > 0), JSON.stringify(tags));
+  ok('tell-tags are prose (not all-caps)', tags.filter(t => t.length > 0).every(t => t !== t.toUpperCase()), JSON.stringify(tags));
 
   // whisper chip: aria-label + WHISPER_COST cost + lo–hi band (cost read live from chip)
   const wlabel = await page.evaluate(() => {
@@ -228,30 +235,32 @@ const browser = await chromium.launch({ executablePath: EXE });
   await page.waitForSelector('.forge-station');
   await page.waitForTimeout(400);
   ok('4 forge target chips', await page.locator('.forge-chip').count() === 4);
-  const gobChip = await page.evaluate(() => {
-    const c = document.querySelector('.forge-chip[data-id="gobbo"]');
+  const ft = gob === 'count' ? 'braggart' : 'count';
+  const gobChip = await page.evaluate((g) => {
+    const c = document.querySelector(`.forge-chip[data-id="${g}"]`);
     return { disabled: c.disabled, txt: c.textContent };
-  });
+  }, gob);
   ok('caught rival chip sealed twice', gobChip.disabled && gobChip.txt.includes('SEALED TWICE'), gobChip.txt);
-  await tap(page, '.forge-chip[data-id="count"]');
+  await tap(page, `.forge-chip[data-id="${ft}"]`);
   await page.waitForTimeout(150);
-  const sel = await page.evaluate(() => ({
-    pressed: document.querySelector('.forge-chip[data-id="count"]').getAttribute('aria-pressed'),
+  const sel = await page.evaluate((f) => ({
+    pressed: document.querySelector(`.forge-chip[data-id="${f}"]`).getAttribute('aria-pressed'),
     sub: document.querySelector('#forge-sub').textContent,
     num: document.querySelector('#forge-num').textContent,
-  }));
-  ok('count chip selected', sel.pressed === 'true' && sel.sub.includes('runner-up'), sel.sub);
+  }), ft);
+  ok(`${ft} chip selected`, sel.pressed === 'true' && sel.sub.includes('runner-up'), sel.sub);
   ok('forge-num arrow for rival', sel.num.startsWith('→'), sel.num);
   await noOverflow(page, 'forge-rival-mobile');
   await page.screenshot({ path: SHOT + 'n_forge_count_360.png' });
   const smooth = await skilledMelt(page);
   ok('forgery skilled melt -> smooth', smooth.res === 'smooth', `res=${smooth.res} verdict="${smooth.v}"`);
+  ok('melt btn RELEASE NOW in band', smooth.ready.txt === 'RELEASE NOW!' && smooth.ready.cls.includes('ready'), `${smooth.ready.txt} [${smooth.ready.cls}]`);
   ok('rival verdict names original', smooth.v.includes('IT READ'), smooth.v);
   await page.screenshot({ path: SHOT + 'n_forge_verdict_360.png' });
   await page.waitForTimeout(1200);
   const crackV = await page.evaluate(() => window.__vickrey.round.playerCrackVisible);
   ok('smooth melt => playerCrackVisible false', crackV === false, `crack=${crackV}`);
-  ok('forge target recorded', await page.evaluate(() => window.__vickrey.round.playerForgeTarget === 'count'));
+  ok('forge target recorded', await page.evaluate((f) => window.__vickrey.round.playerForgeTarget === f, ft));
   ok('forge tile FORGED', (await page.textContent('#forge-env .forge-glow')) === 'FORGED');
   await tap(page, '#forge-env');
   await page.waitForTimeout(400);
@@ -304,6 +313,8 @@ const browser = await chromium.launch({ executablePath: EXE });
   const dawn1 = await readDawn();
   ok('7-lot strip', await page.locator('.lot-strip .pip').count() === 7);
   ok('dawn record badge consistent', dawn1.badge === (dawn1.num > 0), `num=${dawn1.num} badge=${dawn1.badge}`);
+  const storyTxt = await page.textContent('#dawn-story');
+  ok('dawn-story summary', storyTxt.endsWith(`Ended ${dawn1.num}d.`), storyTxt);
 
   // second night: strict > record check
   await tap(page, '#dock .btn');
@@ -311,12 +322,14 @@ const browser = await chromium.launch({ executablePath: EXE });
   await tap(page, '#dock .ghost');
   await page.waitForSelector('.invite-env', { timeout: 5000 });
   await tap(page, '.invite-env');
+  let op2 = null;
   for (let r = 0; r < 7; r++) {
     await page.waitForSelector('#player-env', { timeout: 6000 });
     await page.waitForTimeout(120);
     await tap(page, '#dock .btn');
     await page.waitForSelector('.tell-envs .rival-env', { timeout: 6000 });
     await page.waitForTimeout(120);
+    if (r === 0) op2 = await crackedId(page);
     await tap(page, '.bell-btn');
     await page.waitForSelector('.settle-card', { timeout: 12000 });
     await tap(page, '#dock .btn');
@@ -325,6 +338,17 @@ const browser = await chromium.launch({ executablePath: EXE });
   await page.waitForTimeout(1300);
   const dawn2 = await readDawn();
   ok('strict > record check', dawn2.badge === (dawn2.num > dawn1.num), `n2=${dawn2.num} n1=${dawn1.num} badge=${dawn2.badge}`);
+
+  // third night via WALK AGAIN — the lot-1 tamperer must cover all 3 rivals
+  await tap(page, '#dock .btn');
+  await page.waitForSelector('#dock .ghost', { timeout: 4000 });
+  await tap(page, '#dock .ghost');
+  await page.waitForSelector('.invite-env', { timeout: 5000 });
+  await tap(page, '.invite-env');
+  await page.waitForSelector('#player-env', { timeout: 6000 });
+  await toTells(page);
+  const op3 = await crackedId(page);
+  ok('opener rotates across 3 nights', new Set([gob, op2, op3]).size === 3, `${gob},${op2},${op3}`);
   ok('console errors (mobile)', page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
   await ctx.close();
 }
@@ -337,6 +361,8 @@ async function frameRun(w, h, tag) {
   await tap(page, '.invite-env');
   await page.waitForSelector('#player-env');
   await toTells(page);
+  const gob = await crackedId(page);
+  const ft = gob === 'braggart' ? 'count' : 'braggart';
   await toSettle(page);
   // lot 2
   await tap(page, '#dock .btn');
@@ -347,14 +373,14 @@ async function frameRun(w, h, tag) {
   await tap(page, '#forge-env');
   await page.waitForSelector('.forge-station');
   await page.waitForTimeout(300);
-  await tap(page, '.forge-chip[data-id="braggart"]');
+  await tap(page, `.forge-chip[data-id="${ft}"]`);
   await page.waitForTimeout(150);
   await noOverflow(page, `forge-rival-frame-${tag}`);
   const fr = await skilledMelt(page);
-  ok(`frame: donna forged smooth (${tag})`, fr.res === 'smooth', `res=${fr.res}`);
+  ok(`frame: ${ft} forged smooth (${tag})`, fr.res === 'smooth', `res=${fr.res}`);
   await page.waitForTimeout(1200);
   ok('forge tile FORGED (frame)', (await page.textContent('#forge-env .forge-glow')) === 'FORGED');
-  await tap(page, '.rival-env[data-id="braggart"]');
+  await tap(page, `.rival-env[data-id="${ft}"]`);
   await page.waitForTimeout(250);
   await toSettle(page);
   const coach = await page.locator('.settle-coach').count() ? await page.textContent('.settle-coach') : '';
@@ -367,11 +393,11 @@ async function frameRun(w, h, tag) {
   await page.waitForSelector('.tell-envs .rival-env', { timeout: 6000 });
   await tap(page, '#forge-env');
   await page.waitForSelector('.forge-station');
-  const dChip = await page.evaluate(() => {
-    const c = document.querySelector('.forge-chip[data-id="braggart"]');
+  const dChip = await page.evaluate((f) => {
+    const c = document.querySelector(`.forge-chip[data-id="${f}"]`);
     return { disabled: c.disabled, txt: c.textContent };
-  });
-  ok(`frame: donna sealed twice on lot 3 (${tag})`, dChip.disabled && dChip.txt.includes('SEALED TWICE'), dChip.txt);
+  }, ft);
+  ok(`frame: ${ft} sealed twice on lot 3 (${tag})`, dChip.disabled && dChip.txt.includes('SEALED TWICE'), dChip.txt);
   await tap(page, '.forge-actions .ghost');
   ok(`console errors (frame-${tag})`, page.errors.length === 0, page.errors.slice(0, 3).join(' | '));
   await ctx.close();
@@ -387,6 +413,8 @@ async function redRun(w, h, tag) {
   await tap(page, '.invite-env');
   await page.waitForSelector('#player-env');
   await toTells(page);
+  const gob = await crackedId(page);
+  const ft = gob === 'count' ? 'braggart' : 'count';
   await toSettle(page);
   // lot 2
   await tap(page, '#dock .btn');
@@ -394,11 +422,11 @@ async function redRun(w, h, tag) {
   await tap(page, '#dock .btn');
   await page.waitForSelector('.tell-envs .rival-env', { timeout: 6000 });
   await page.waitForTimeout(250);
-  const origBid = await page.evaluate(() => window.__vickrey.round.seals.count.opening.bid);
+  const origBid = await page.evaluate((f) => window.__vickrey.round.seals[f].opening.bid, ft);
   await tap(page, '#forge-env');
   await page.waitForSelector('.forge-station');
   await page.waitForTimeout(300);
-  await tap(page, '.forge-chip[data-id="count"]');
+  await tap(page, `.forge-chip[data-id="${ft}"]`);
   await page.waitForTimeout(150);
   await noOverflow(page, `forge-rival-red-${tag}`);
   const mb = await page.locator('#melt-btn').boundingBox();
@@ -408,13 +436,13 @@ async function redRun(w, h, tag) {
   const res = await page.evaluate(() => document.querySelector('.forge-station') ? document.querySelector('.forge-station').dataset.result : 'gone');
   ok(`red: cold release -> cracked (${tag})`, res === 'cracked', `res=${res}`);
   await page.waitForTimeout(1100);
-  ok('rival env shows crack on table', await page.locator('.rival-env[data-id="count"] .env-crack:not(.dim)').count() === 1);
+  ok('rival env shows crack on table', await page.locator(`.rival-env[data-id="${ft}"] .env-crack:not(.dim)`).count() === 1);
   await toSettle(page);
   const strip = await page.textContent('.settle-strip');
   const coach = await page.locator('.settle-coach').count() ? await page.textContent('.settle-coach') : '';
   if (strip.includes('FINE')) {
     ok(`red: coach caught with knife (${tag})`, coach.includes('Caught with the knife'), coach);
-    const shown = await page.evaluate(() => ({ cell: document.querySelector('.r-env[data-id="count"]').textContent, orig: window.__vickrey.round.forgedOriginal.bid }));
+    const shown = await page.evaluate((f) => ({ cell: document.querySelector(`.r-env[data-id="${f}"]`).textContent, orig: window.__vickrey.round.forgedOriginal.bid }), ft);
     ok(`red: envelope restored (${tag})`, shown.cell.includes(String(shown.orig)), `${shown.cell.replace(/\s+/g, ' ').slice(0, 30)} orig=${shown.orig}`);
   } else {
     ok(`red: no fine this seed (${tag})`, true, `orig=${origBid} coach="${coach.slice(0, 40)}"`);
@@ -456,6 +484,7 @@ await redRun(667, 375, '667');
   await page.waitForTimeout(250);
   await noOverflow(page, 'seal-375x667');
   await toTells(page);
+  const gob375 = await crackedId(page);
   await noOverflow(page, 'tells-375x667');
   await toSettle(page);
   await noOverflow(page, 'reveal-375x667');
@@ -467,7 +496,7 @@ await redRun(667, 375, '667');
   await tap(page, '#forge-env');
   await page.waitForSelector('.forge-station');
   await page.waitForTimeout(300);
-  await tap(page, '.forge-chip[data-id="count"]');
+  await tap(page, `.forge-chip[data-id="${gob375 === 'count' ? 'braggart' : 'count'}"]`);
   await page.waitForTimeout(150);
   await noOverflow(page, 'forge-375x667');
   await tap(page, '.forge-actions .ghost');
@@ -488,6 +517,7 @@ await redRun(667, 375, '667');
   await page.waitForTimeout(300);
   await noOverflow(page, 'seal-desktop');
   await toTells(page);
+  const gobD = await crackedId(page);
   await noOverflow(page, 'tells-lot1-desktop');
   const ce = await ctr(page, '.rival-env[data-id="braggart"]');
   await page.mouse.move(ce.x, ce.y); await page.waitForTimeout(500);
@@ -502,7 +532,7 @@ await redRun(667, 375, '667');
   await tap(page, '#forge-env');
   await page.waitForSelector('.forge-station');
   await page.waitForTimeout(400);
-  await tap(page, '.forge-chip[data-id="count"]');
+  await tap(page, `.forge-chip[data-id="${gobD === 'count' ? 'braggart' : 'count'}"]`);
   await page.waitForTimeout(150);
   await page.screenshot({ path: SHOT + 'm7_forgery_desktop.png' });
   await waitFn(page, () => document.querySelector('.forge-station').dataset.watched === '0', 8000);
@@ -692,7 +722,7 @@ await redRun(667, 375, '667');
   await tap(page, '#forge-env');
   await page.waitForSelector('.forge-station');
   await page.waitForTimeout(300);
-  await tap(page, '.forge-chip[data-id="count"]');
+  await tap(page, `.forge-chip[data-id="${gob === 'count' ? 'braggart' : 'count'}"]`);
   await page.waitForTimeout(150);
   await noOverflow(page, 'forge-rival-667x375');
   await page.screenshot({ path: SHOT + 'n_forge_count_667.png' });

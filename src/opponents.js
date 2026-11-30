@@ -13,7 +13,7 @@ export const OPPONENTS = [
     // bid-correlated: what his behavior leaks about the envelope
     strongTells: ['unfolds and refolds his cuff once — settled, certain', 'meets your eyes through the white mask: measuring'],
     weakTells: ['fingers the wax of his own envelope, unsatisfied', 'glances at the lot a second time'],
-    visualTell: { strong: { anim: 'cuff-steady', cue: 'Cuff crisp' }, weak: { anim: 'wax-worry', cue: 'Worries wax' } },
+    visualTell: { strong: { anim: 'cuff-steady', cue: 'settles his cuff' }, weak: { anim: 'wax-worry', cue: 'worries at his wax' } },
   },
   {
     id: 'braggart',
@@ -24,7 +24,7 @@ export const OPPONENTS = [
     baseTells: ['laughs at cheap lots'],
     strongTells: ['fans herself fast — the fan never lies about wanting', 'leans forward over the rail, hungry', 'drums her nails on the balustrade, impatient to win'],
     weakTells: ['fans herself slow, barely interested', 'examines her nails while the lot is shown', 'sighs at the lot like a creditor'],
-    visualTell: { strong: { anim: 'fan-fast', cue: 'Fan rapid' }, weak: { anim: 'fan-slow', cue: 'Fan lazy' } },
+    visualTell: { strong: { anim: 'fan-fast', cue: 'fans herself briskly' }, weak: { anim: 'fan-slow', cue: 'fans herself lazily' } },
   },
   {
     id: 'gobbo',
@@ -35,7 +35,7 @@ export const OPPONENTS = [
     baseTells: ['smiles when envelopes drop'],
     strongTells: ['watches the lion’s mouth, not the lot — and smiles at it', 'drifts toward the box with purpose'],
     weakTells: ['keeps his distance from the lion tonight', 'watches the lot, for once, like an honest man'],
-    visualTell: { strong: { anim: 'box-lean', cue: 'Eyes the box' }, weak: { anim: 'hood-recoil', cue: 'Keeps back' } },
+    visualTell: { strong: { anim: 'box-lean', cue: "eyes the lion's box" }, weak: { anim: 'hood-recoil', cue: 'keeps his distance' } },
   },
 ];
 

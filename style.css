@@ -104,7 +104,7 @@ body {
 .whisper-chip svg { width: 13px; height: 13px; display: inline-block; }
 .whisper-chip.bought { opacity: .55; }
 .tell-tag {
-  min-height: 12px; font-size: 8px; letter-spacing: 1.4px; color: #d9b04c;
+  min-height: 12px; font-size: 9px; font-style: italic; letter-spacing: 0.2px; line-height: 1.2; color: #d9b04c;
   opacity: .85; transition: transform .2s ease;
 }
 .tell-tag.pop { animation: tagPop .8s ease; }
@@ -338,6 +338,7 @@ body {
 }
 .forge-card {
   width: 84%; max-width: 340px; padding: 12px;
+  -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
   background: linear-gradient(180deg, #2a1014, #1a0a0c);
   border: 1px solid rgba(200,74,94,.6); border-radius: 14px;
   box-shadow: 0 12px 40px rgba(0,0,0,.8), 0 0 30px rgba(156,36,55,.3);
@@ -404,6 +405,7 @@ body {
 .dawn-card { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; }
 .dawn-title { font-size: 15px; letter-spacing: 3.4px; color: #e8bb48; }
 .dawn-purse { font-size: 15px; letter-spacing: 2px; color: #cbbfa4; }
+.dawn-story { font-size: 12px; color: #f4e6c8; letter-spacing: .6px; font-weight: 600; }
 .dawn-purse b { font-size: 34px; color: #f3cf6b; text-shadow: 0 0 16px rgba(217,176,76,.5); }
 .record-badge {
   font-size: 11px; letter-spacing: 2px; color: #f4e6c8;
@@ -647,8 +649,13 @@ body {
   background: linear-gradient(180deg, #5c1414, #3a0e10); color: #f3cf6b;
   font-family: inherit; font-size: 12px; font-weight: bold; letter-spacing: 2px;
   cursor: pointer; touch-action: none; user-select: none;
+  -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
 }
 .melt-btn.holding { background: linear-gradient(180deg, #8a2a20, #5c1414); box-shadow: 0 0 14px rgba(255,140,60,.5); }
+.melt-btn.holding.ready {
+  border-color: #f3cf6b; background: linear-gradient(180deg, #9a6c1e, #5c3a10);
+  color: #fff6d6; box-shadow: 0 0 18px rgba(243,207,107,.75);
+}
 .forge-verdict { min-height: 16px; font-size: 10px; letter-spacing: 1.6px; font-weight: bold; opacity: 0; transition: opacity .2s; }
 .forge-verdict.show { opacity: 1; }
 .forge-verdict.good { color: #7ef0a8; }
@@ -674,7 +681,8 @@ body {
   .lion-hero { width: 74px; margin: 0 auto; }
   .rivals-row { display: flex; gap: 6px; width: 100%; justify-content: center; }
   .rival-card { width: 30%; min-width: 0; }
-  .rival-card .rival-badge, .rival-card .tell-tag, .rival-card .whisper-tag { font-size: 7px; }
+  .rival-card .rival-badge, .rival-card .whisper-tag { font-size: 7px; }
+  .rival-card .tell-tag { font-size: 8px; letter-spacing: 0.1px; }
   .rival-card .rival-name { font-size: 7.5px; }
   .baize { margin: 3px 4px; padding: 4px; }
   .baize::after { inset: 4px; }

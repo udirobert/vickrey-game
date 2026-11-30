@@ -12,6 +12,20 @@ export function loadLedger() {
   } catch (e) { return null; }
 }
 
+// which rival opens the night with a swapped envelope: rotates across all
+// three on every load and every WALK AGAIN, persisted in localStorage.
+let memPlays = 0;
+export function nextOpenerIdx(seed) {
+  let n = memPlays;
+  try {
+    const raw = localStorage.getItem('vickrey-opener');
+    n = raw == null ? memPlays : (parseInt(raw, 10) || 0);
+  } catch (e) {}
+  try { localStorage.setItem('vickrey-opener', String(n + 1)); } catch (e) {}
+  memPlays = n + 1;
+  return (Math.abs(seed) + n) % 3;
+}
+
 export function blankLedger() {
   return { nights: 0, bestPurse: 0, grudges: { count: 0, braggart: 0, gobbo: 0 } };
 }

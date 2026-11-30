@@ -14,7 +14,7 @@ const OPENING = { count: 0.86, braggart: 0.78, gobbo: 0.74 };
 const SUBSTITUTE_MULT = 1.5; // a swapped envelope overreaches — that is what gives it away
 
 // Build the whole night deterministically from the seed.
-export function createNight(seed) {
+export function createNight(seed, opts = {}) {
   const rng = makeRng(seed);
   const lots = [];
   const pool = [...LOT_POOL];
@@ -36,6 +36,7 @@ export function createNight(seed) {
     roundCount: ROUND_COUNT,
     lots,
     purse: STARTING_PURSE,
+    openerIdx: typeof opts.openerIdx === 'number' ? ((opts.openerIdx % 3) + 3) % 3 : Math.abs(seed) % 3,
     memory: makeOpponentState(),
     clerkAvailable: true,
     history: [],
@@ -80,8 +81,10 @@ export function createRound(night, roundIdx, playRng) {
     oppBids.count = Math.min(oppBids.count, Math.round(anchor * OPENING.count));
     oppBids.braggart = Math.min(oppBids.braggart, Math.round(anchor * OPENING.braggart));
     oppBids.gobbo = Math.min(oppBids.gobbo, Math.round(anchor * OPENING.gobbo));
-    tamperers.gobbo = true;
-    tamperers.braggart = false;
+    const opener = ['gobbo', 'braggart', 'count'][night.openerIdx % 3];
+    tamperers.count = opener === 'count';
+    tamperers.braggart = opener === 'braggart';
+    tamperers.gobbo = opener === 'gobbo';
   }
   const gobboTampers = tamperers.gobbo;
   // what the player may perceive during tells
@@ -276,6 +279,9 @@ export async function revealRound(round, rng) {
     winner: result.winner, price: result.price, trueValue: result.trueValue,
     playerNet: result.playerNet, playerCaught: !!result.voided.player,
     opponentCaught: Object.keys(result.voided).some(k => k !== 'player'),
+    caughtByPlayer: result.events.some(e => e.type === 'opponent-caught' && e.reward > 0),
+    playerForged: !!round.playerTampered,
+    playerFramed: result.events.some(e => e.type === 'opponent-caught' && e.framed),
   });
 
   // memory updates

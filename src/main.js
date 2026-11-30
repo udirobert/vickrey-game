@@ -6,7 +6,7 @@ import { dateSeed, makeRng } from './rng.js';
 import { makeNonce } from './commit.js';
 import { OPPONENTS } from './opponents.js';
 import { FLAVOR, HIDDEN_PROP_REVEAL, ROUND_COUNT, VOICE } from './content.js';
-import { loadLedger, blankLedger, carriedGrudges, recordDawn } from './ledger.js';
+import { loadLedger, blankLedger, carriedGrudges, recordDawn, nextOpenerIdx } from './ledger.js';
 import { unlockAudio, setMuted, audioTap, waxStamp, envelopeDrop, paperRustle, coinClink,
          crackSnap, sealHolds, inquisitorDrum, winStinger, loseStinger, titleBell,
          tensionSwell, gasp, dialTick, pinJab, candleSnuff, cardSlide, loupeChime,
@@ -63,7 +63,7 @@ const center = (r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
 
 // ---------- game state ----------
 const seed = dateSeed();
-const night = createNight(seed);
+const night = createNight(seed, { openerIdx: nextOpenerIdx(seed) });
 const rng = makeRng(seed ^ 0xbeef);
 let roundIdx = 0;
 let round = null;
@@ -254,7 +254,7 @@ function rivalsRow(opts = {}) {
       <div class="rival-mask" data-id="${o.id}" role="button" tabindex="0" data-kbtn="1" aria-label="Inspect ${o.name}">${svgMask(o.id, { anim, grudge: night.memory[o.id].grudge })}</div>
       ${opts.envelopes ? `<div class="rival-env" data-id="${o.id}">${svgEnvelope({ cracked: !!p.crackSeen, accused: round && round.playerAccusations.includes(o.id) })}</div>` : ''}
       <div class="rival-badge"><span class="rival-name">${o.name}</span>${opts.whispers ? `<button class="whisper-chip" data-id="${o.id}" data-drop="whisper" aria-label="Buy a whisper of ${o.name}'s bid for ${WHISPER_COST} ducats">${svgWhisperEar()}<span>${WHISPER_COST}d</span></button>` : ''}</div>
-      <div class="tell-tag" data-id="${o.id}">${p.cue ? p.cue.toUpperCase() : ''}</div>
+      <div class="tell-tag" data-id="${o.id}">${p.cue || ''}</div>
       <div class="whisper-tag" data-id="${o.id}">${round && round.whispers[o.id] ? whisperText(o.id) : ''}</div>
     </div>`;
   }).join('')}</div>`;
@@ -499,6 +499,13 @@ function sealPhase() {
 }
 
 // ---------- phase 2: the masquerade table ----------
+function lot1Legend(cracked) {
+  if (!cracked || round.playerAccusations.includes(cracked.id)) {
+    return 'ACCUSED. RING THE BELL — THE WAX WILL BE CHECKED.';
+  }
+  const [sub, pos] = cracked.id === 'braggart' ? ['SHE', 'HER'] : ['HE', 'HIS'];
+  return `${cracked.name.toUpperCase()}'S SEAL IS CRACKED — ${sub} SWAPPED ${pos} BID. TAP IT TO ACCUSE.`;
+}
 function tellsPhase() {
   phase = 'tells';
   sweepIdx = -1;
@@ -518,11 +525,7 @@ function tellsPhase() {
         return `<div class="tell-env-cell"><div class="rival-env${first && p.crackSeen ? ' crack-pulse' : ''}" data-id="${o.id}" role="button" tabindex="0" data-kbtn="1" aria-label="Accuse ${o.name}" aria-pressed="${round.playerAccusations.includes(o.id)}">${svgEnvelope({ cracked: rivalCracked(o.id, p), dimCrack: !!p.crackSeen && !forgedCrackOn(o.id) && !first, accused: round.playerAccusations.includes(o.id) })}</div></div>`;
       }).join('')}
     </div>
-    <div class="table-legend${first ? ' coach' : ''}">${first
-      ? (cracked && !round.playerAccusations.includes(cracked.id)
-          ? `${cracked.name.toUpperCase()}'S SEAL IS CRACKED — HE SWAPPED HIS BID. TAP IT TO ACCUSE.`
-          : 'ACCUSED. RING THE BELL — THE WAX WILL BE CHECKED.')
-      : 'SWEEP LIGHT TO INSPECT · TAP ENVELOPE TO ACCUSE'}</div>
+    <div class="table-legend${first ? ' coach' : ''}">${first ? lot1Legend(cracked) : 'SWEEP LIGHT TO INSPECT · TAP ENVELOPE TO ACCUSE'}</div>
     ${round.roundIdx === 1 ? `<div class="table-legend coach hook">YOU PAY THE RUNNER-UP'S BID — SO THE RUNNER-UP'S ENVELOPE IS THE ONE WORTH FORGING.</div>` : ''}
     ${round.roundIdx === 2 ? `<div class="table-legend coach whisper-hint">IL GOBBO RARELY BIDS ABOVE WORTH — UNLESS HE SWAPPED. A ${WHISPER_COST}d WHISPER SHOWS WHAT HE WROTE.</div>` : ''}
     ${first ? '' : `<div class="table-lower">
@@ -560,9 +563,7 @@ function tellsPhase() {
       if (first) {
         envEl.classList.toggle('crack-pulse', !!p.crackSeen);
         const leg = $('.table-legend');
-        if (leg) leg.textContent = cracked && !round.playerAccusations.includes(cracked.id)
-          ? `${cracked.name.toUpperCase()}'S SEAL IS CRACKED — HE SWAPPED HIS BID. TAP IT TO ACCUSE.`
-          : 'ACCUSED. RING THE BELL — THE WAX WILL BE CHECKED.';
+        if (leg) leg.textContent = lot1Legend(cracked);
       }
       if (round.playerAccusations.includes(id)) {
         const r = envEl.getBoundingClientRect();
@@ -770,7 +771,19 @@ function settlePhase(result) {
   const quip = rng.pick(VOICE[quipId][quipKey] || VOICE[quipId].loses);
 
   let why = '';
-  if (result.winner === 'player') {
+  if (roundIdx === 0) {
+    // the first settle plants the forge: your price was a rival's envelope
+    if (result.winner === 'player' && result.priceSetter) {
+      const poss = result.priceSetter === 'braggart' ? 'Her' : 'His';
+      why = `You pay <b>${result.price}d</b> — ${nameOf(result.priceSetter)}'s bid, never your own ${result.openings.player.bid}d. ${poss} envelope set your price. <b>Next lot, it could be yours to rewrite.</b>`;
+    } else if (result.winner === 'player') {
+      why = `No rival bid stands — you pay your own <b>${result.price}d</b>. <b>Next lot, a rival's envelope is yours to rewrite.</b>`;
+    } else if (result.winner && result.priceSetter === 'player') {
+      why = `${wname} wins — and pays <b>your</b> bid, ${result.price}d. <b>Next lot, any envelope in the room is yours to rewrite.</b>`;
+    } else if (result.winner) {
+      why = `${wname} wins and pays ${nameOf(result.priceSetter)}'s bid, <b>${result.price}d</b>. <b>Next lot, a rival's envelope is yours to rewrite.</b>`;
+    }
+  } else if (result.winner === 'player') {
     why = result.priceSetter
       ? `You pay <b>${result.price}d</b> — ${nameOf(result.priceSetter)}'s bid. Your own ${result.openings.player.bid}d is never charged.`
       : `No rival bid stands — you pay your own <b>${result.price}d</b>.`;
@@ -861,10 +874,24 @@ function endscreen() {
     const cls = h.playerCaught ? 'caught' : h.winner === 'player' ? (h.playerNet >= 0 ? 'win' : 'loss') : 'pass';
     return `<div class="pip ${cls}" title="${h.lotName}">${svgLotRelic(h.lotIcon, false)}<span>${h.playerNet >= 0 ? '+' : '−'}${Math.abs(h.playerNet)}</span></div>`;
   }).join('');
+  const won = night.history.filter(h => h.winner === 'player').length;
+  const caught = night.history.filter(h => h.caughtByPlayer).length;
+  const forged = night.history.filter(h => h.playerForged).length;
+  const framed = night.history.filter(h => h.playerFramed).length;
+  const busted = night.history.filter(h => h.playerCaught).length;
+  const beats = [];
+  beats.push(caught > 0 ? `Caught ${caught}` : `Won ${won}`);
+  if (framed > 0) beats.push(`Framed ${framed}`);
+  else if (forged > 0) beats.push(`Forged ${forged}`);
+  else beats.push('Clean hands');
+  if (busted > 0) beats.push(`Busted ${busted}`);
+  beats.push(`Ended ${night.purse}d`);
+  const story = beats.join('. ') + '.';
   baize.innerHTML = `
     <div class="dawn-card">
       <div class="dawn-title">THE NIGHT IS DONE</div>
       <div class="dawn-purse"><b id="dawn-num">0</b> DUCATS</div>
+      <div class="dawn-story" id="dawn-story">${story}</div>
       ${dawn.isRecord ? '<div class="record-badge">&#9733; NEW RECORD</div>' : ''}
       <div class="dawn-ledger">Night ${dawn.nights} · Best ${dawn.bestPurse}d</div>
       <div class="lot-strip">${strip}</div>
@@ -891,8 +918,9 @@ function endscreen() {
 }
 
 function resetNight() {
-  const fresh = createNight(seed);
+  const fresh = createNight(seed, { openerIdx: nextOpenerIdx(seed) });
   night.purse = fresh.purse;
+  night.openerIdx = fresh.openerIdx;
   night.lots = fresh.lots;
   night.memory = fresh.memory;
   night.clerkAvailable = fresh.clerkAvailable;

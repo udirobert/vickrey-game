@@ -23,8 +23,8 @@ const gazeEyeSvg = (id) => `
 
 export function mountForgery({ host, brain, round, rng, haptic, onDone }) {
   const escalation = round.escalation || 0;
-  const bandMin = 0.54 + escalation * 0.04;
-  const bandMax = 0.82 - escalation * 0.04;
+  const bandMin = 0.50 + escalation * 0.04;
+  const bandMax = 0.84 - escalation * 0.04;
   const max = Math.round(round.estimates.player * 1.8);
 
   const ov = document.createElement('div');
@@ -160,6 +160,7 @@ export function mountForgery({ host, brain, round, rng, haptic, onDone }) {
     finish(inBand && !spotted ? 'smooth' : 'cracked',
       spotted ? 'spotted' : heat < bandMin ? 'cold' : 'burnt');
   }
+  meltBtn.addEventListener('contextmenu', (e) => e.preventDefault());
   meltBtn.addEventListener('pointerdown', press);
   meltBtn.addEventListener('pointerup', release);
   meltBtn.addEventListener('pointercancel', release);
@@ -227,7 +228,7 @@ export function mountForgery({ host, brain, round, rng, haptic, onDone }) {
       if (done) return;
       if (holding) {
         holdTime += dt;
-        heat = Math.min(1, heat + dt * 0.68);
+        heat = Math.min(1, heat + dt * 0.62);
         sizzleT -= dt;
         if (sizzleT <= 0) { waxSizzle(heat); sizzleT = 0.14; }
         // 120ms grace so edge-frame gaze transitions feel fair
@@ -236,9 +237,14 @@ export function mountForgery({ host, brain, round, rng, haptic, onDone }) {
           ov.classList.add('spotted-flash');
           setTimeout(() => ov.classList.remove('spotted-flash'), 500);
         }
+        const inBand = heat >= bandMin && heat <= bandMax;
+        meltBtn.classList.toggle('ready', inBand);
+        meltBtn.textContent = inBand ? 'RELEASE NOW!' : heat > bandMax ? 'BURNING!' : 'MELTING…';
         if (heat >= 1) { release(); return; }
       } else {
         heat = Math.max(0, heat - dt * 0.5);
+        meltBtn.classList.remove('ready');
+        meltBtn.textContent = 'HOLD TO MELT WAX';
       }
       ov.dataset.heat = heat.toFixed(3);
       heatFill.style.width = `${(heat * 100).toFixed(1)}%`;

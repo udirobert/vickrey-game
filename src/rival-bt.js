@@ -47,7 +47,7 @@ export function createRivalBrain(round, memory) {
         a.lit = lit;
         if (lit) {
           a.litTime += dt;
-          a.state = (id === 'gobbo' && a.cracked && a.litTime > 1.25)
+          a.state = (a.cracked && a.litTime > 1.25)
             ? 'shield-seal' : 'lit-react';
         } else {
           a.litTime = Math.max(0, a.litTime - dt * 1.8);
