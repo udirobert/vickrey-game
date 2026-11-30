@@ -56,26 +56,53 @@ export function estimateFor(id, trueValue, rng, noiseMult = 1) {
   return Math.max(1, Math.round(trueValue + err));
 }
 
+// Honest-bid habits as a fraction of each bidder's own appraisal. The room
+// shades: nobody honest pays full worth, so a lot won cleanly leaves a margin.
+export const BID = {
+  count: [0.86, 0.95],
+  braggart: [0.72, 0.90],
+  braggartPrestige: [1.12, 1.40],
+  braggartReckless: 0.65,
+  gobbo: [0.74, 0.88],
+  gobboFear: [0.84, 0.94],
+};
+
+// Posture: is this bid at the confident end of the bidder's own habit?
+// A substituted envelope always reads strong — the tell the cue leaks.
+export function postureOf(id, bid, est, mem, tampered) {
+  if (tampered) return 'strong';
+  if (id === 'braggart') return bid >= est ? 'strong' : 'weak';
+  const r = id === 'count' ? BID.count : (mem && mem.fear > 0 ? BID.gobboFear : BID.gobbo);
+  // the Count reads strong half the time; Il Gobbo only at the very top of
+  // his honest habit — so on him the cue is a real, uncertain hunch
+  const q = id === 'count' ? 0.5 : 0.9;
+  return bid >= est * (r[0] + (r[1] - r[0]) * q) ? 'strong' : 'weak';
+}
+
 // Sealed bid logic — personality in one function each.
 export function bidFor(id, est, lot, rng, mem, roundIdx) {
   let bid = est;
   if (id === 'count') {
-    // truthful: bids his estimate, rounded down slightly for prudence
-    bid = Math.max(1, Math.floor(est * rng.range(0.97, 1.0)));
+    // prudent: never more than it is worth, and a careful margin under
+    bid = Math.max(1, Math.floor(est * rng.range(BID.count[0], BID.count[1])));
   } else if (id === 'braggart') {
     // overbids prestige, underbids humble; spite raises her ceiling
     const prestige = lot.props.includes('prestige');
-    let mult = prestige ? rng.range(1.15, 1.45) : rng.range(0.8, 0.95);
+    // prestige goes to her head — most nights, not every night
+    const reckless = prestige && rng.chance(BID.braggartReckless);
+    let mult = reckless ? rng.range(BID.braggartPrestige[0], BID.braggartPrestige[1]) : rng.range(BID.braggart[0], BID.braggart[1]);
     mult += mem.grudge * 0.05; // spite: outbidding you becomes the point
     bid = Math.max(1, Math.round(est * mult));
   } else {
     // gobbo bids shrewd-low; he expects his other advantage
-    bid = Math.max(1, Math.round(est * rng.range(0.82, 0.95)));
+    bid = Math.max(1, Math.round(est * rng.range(BID.gobbo[0], BID.gobbo[1])));
     // fear after being caught makes him bid straighter
-    if (mem.fear > 0) bid = Math.max(1, Math.round(est * rng.range(0.92, 1.0)));
+    if (mem.fear > 0) bid = Math.max(1, Math.round(est * rng.range(BID.gobboFear[0], BID.gobboFear[1])));
   }
   return bid;
 }
+
+export const TAMPER = { base: 0.38, ramp: 0.40, fear: 0.20, accused: 0.05, crackBase: 0.58, crackRamp: 0.05 };
 
 // Does this opponent attempt a substitution this round?
 // Escalation: gobbo grows bolder across the night; fear restrains him.
@@ -87,9 +114,9 @@ export function tamperDecision(id, rng, mem, roundIdx, totalRounds, behind) {
     return rng.chance(behind ? 0.4 : 0.08);
   }
   if (id !== 'gobbo') return false;
-  let p = 0.18 + escalation * 0.45; // 18% early, ~63% by the last round
-  p *= Math.max(0.2, 1 - mem.fear * 0.45 - (mem.timesAccused || 0) * 0.12);
-  if ((mem.timesAccused || 0) >= 2) p *= 0.6; // blind accusation-spam starves him out
+  let p = TAMPER.base + escalation * TAMPER.ramp;
+  p *= Math.max(0.2, 1 - mem.fear * TAMPER.fear - (mem.timesAccused || 0) * TAMPER.accused);
+  if ((mem.timesAccused || 0) >= 3) p *= 0.6; // blind accusation-spam starves him out
   return rng.chance(p);
 }
 
@@ -110,7 +137,7 @@ export function tellsFor(id, didTamper, rng, roundIdx, posture) {
     tells.push(pool.splice(idx, 1)[0]);
   }
   // the crack: if he tampered, a chance the player catches the visible sign
-  const crackSeen = didTamper && rng.chance(0.45 + roundIdx * 0.05);
+  const crackSeen = didTamper && rng.chance(TAMPER.crackBase + roundIdx * TAMPER.crackRamp);
   const vt = opp.visualTell ? opp.visualTell[posture] : null;
   return { crackSeen, tells, anim: vt ? vt.anim : null, cue: vt ? vt.cue : null };
 }

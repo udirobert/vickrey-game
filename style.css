@@ -170,6 +170,8 @@ body {
   font-weight: bold; padding-left: 10px;
 }
 .title-sub { font-size: 11px; letter-spacing: 1.4px; color: #cbbfa4; }
+.title-how { font-size: 10.5px; letter-spacing: .5px; color: #cbbfa4; margin-top: 2px; text-align: center; max-width: 88%; line-height: 1.4; }
+.title-how b { color: #f3cf6b; }
 .title-ledger {
   font-size: 10px; color: #e8bb48; letter-spacing: 1px;
   border: 1px solid rgba(217,176,76,.4); border-radius: 9px; padding: 3px 10px;
@@ -203,6 +205,14 @@ body {
   border: 1px solid rgba(217,176,76,.5); border-radius: 10px; padding: 3px 10px;
 }
 .appr-pill i { font-size: 8.5px; color: #e06070; font-style: normal; letter-spacing: 1px; }
+.rule-line {
+  font-size: 11.5px; letter-spacing: .3px; color: #f1e2c1;
+  text-align: center; max-width: 96%; line-height: 1.3;
+}
+.rule-line b { color: #f3cf6b; }
+.rule-line.compact {
+  font-size: 8px; letter-spacing: 1.4px; color: #cbbfa4; opacity: .75;
+}
 .appr-pill.unsounded { animation: apprWobble 1.6s ease-in-out infinite alternate; }
 .appr-pill.refined { border-color: #7fd6a0; }
 @keyframes apprWobble { from { transform: rotate(-.6deg); } to { transform: rotate(.6deg); } }
@@ -296,7 +306,19 @@ body {
 
 /* ---------- phase 2: masquerade table ---------- */
 .table-legend { font-size: 8.5px; letter-spacing: 1.4px; color: #cbbfa4; opacity: .8; }
+.table-legend.coach {
+  font-size: 10px; letter-spacing: .6px; color: #f3cf6b; opacity: 1;
+  max-width: 96%; text-align: center; line-height: 1.35;
+}
+.rival-env.crack-pulse { animation: crackPulse 1.5s ease-in-out infinite; }
+@keyframes crackPulse {
+  0%, 100% { filter: drop-shadow(0 0 2px rgba(255,60,70,.45)); }
+  50% { filter: drop-shadow(0 0 9px rgba(255,80,60,.9)) drop-shadow(0 0 3px rgba(243,207,107,.55)); }
+}
+.table-legend.hook { margin-top: 2px; }
 .table-lower { display: flex; align-items: center; justify-content: center; gap: 40px; width: 100%; }
+.player-env-sealed.spent { opacity: .55; cursor: default; }
+.player-env-sealed.spent:active { transform: none; }
 .player-env-sealed { width: 112px; position: relative; cursor: pointer; }
 .player-env-sealed:active { transform: translateY(3px); }
 .forge-glow {
@@ -322,6 +344,15 @@ body {
   text-align: center;
 }
 .forge-title { font-size: 12px; letter-spacing: 2.6px; color: #e06070; }
+.forge-targets { display: flex; justify-content: center; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
+.forge-chip {
+  font-family: inherit; font-size: 8.5px; letter-spacing: 1.2px; cursor: pointer;
+  padding: 3px 8px; border-radius: 9px; color: #cbbfa4;
+  background: rgba(36,21,16,.7); border: 1px solid rgba(217,176,76,.4);
+}
+.forge-chip.on { color: #241510; background: linear-gradient(180deg, #f3cf6b, #b8892a); border-color: #140b06; font-weight: bold; }
+.forge-chip[disabled] { opacity: .45; cursor: default; font-size: 7.5px; letter-spacing: .5px; }
+.forge-sub { font-size: 9px; color: #cbbfa4; margin-top: 4px; min-height: 11px; }
 .forge-env-big { width: 110px; margin: 8px auto 2px; }
 .forge-hint { font-size: 9.5px; color: #cbbfa4; line-height: 1.5; }
 .forge-dial { margin-top: 8px; }
@@ -363,6 +394,11 @@ body {
 .settle-net.good { color: #7fd6a0; }
 .settle-net.bad { color: #e06070; }
 .settle-quip { font-size: 9.5px; color: #cbbfa4; margin-top: 3px; }
+.settle-why { font-size: 10.5px; color: #d8c9a4; margin-top: 4px; line-height: 1.35; }
+.settle-why b { color: #f3cf6b; }
+.settle-coach { font-size: 10px; color: #f3cf6b; margin-top: 4px; letter-spacing: .4px; line-height: 1.3; }
+.settle-coach b { color: #7fd6a0; }
+.settle-coach b.bad { color: #e06070; }
 
 /* ---------- dawn ---------- */
 .dawn-card { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; }
@@ -407,6 +443,16 @@ body {
   .bottombar { height: 52px; }
   .lot-relic { width: 60px; }
   .lot-name { font-size: 12.5px; }
+  .rule-line { font-size: 11px; }
+  .table-legend.coach { font-size: 10px; }
+  .settle-why { font-size: 10px; margin-top: 2px; }
+  .settle-coach { margin-top: 2px; }
+  .settle-net { font-size: 19px; margin-top: 2px; }
+  .forge-card { padding: 8px; }
+  .forge-targets { margin-top: 3px; }
+  .forge-env-big { width: 84px; margin: 4px auto 0; }
+  .gaze-eye { width: 46px; }
+  .melt-btn { padding: 7px; }
 }
 
 /* ---------- room backdrop ---------- */
@@ -632,6 +678,21 @@ body {
   .rival-card .rival-name { font-size: 7.5px; }
   .baize { margin: 3px 4px; padding: 4px; }
   .baize::after { inset: 4px; }
+  .rule-line { font-size: 11px; }
+  .rule-line.compact { font-size: 7.5px; }
+  .table-legend.coach { font-size: 10px; }
+  .settle-why { font-size: 10px; margin-top: 2px; }
+  .settle-coach { margin-top: 2px; }
+  .forge-card { padding: 6px 10px; max-width: none; width: 92%; }
+  .forge-title { font-size: 10px; }
+  .forge-targets { margin-top: 2px; gap: 4px; }
+  .forge-chip { font-size: 7.5px; padding: 2px 6px; }
+  .forge-sub { font-size: 8px; margin-top: 2px; }
+  .gaze-eye { width: 40px; }
+  .forge-env-big { width: 62px; margin: 2px auto 0; }
+  .wax-seal-big { width: 44px; height: 44px; }
+  .melt-btn { padding: 6px; font-size: 10px; }
+  .forge-num { font-size: 14px; }
 }
 
 /* ---------- narrow width guard ---------- */

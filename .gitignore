@@ -1,0 +1,6 @@
+.env.remix
+node_modules/
+dist/
+.DS_Store
+.netlify/
+tools/screenshots/

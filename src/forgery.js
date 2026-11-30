@@ -7,6 +7,10 @@
 import { svgEnvelope, svgHeatedKnife } from './illustrations.js';
 import { dialTick, waxSizzle, knifeSlide, crackSnap, sealHolds } from './audio.js';
 import { OPPONENTS } from './opponents.js';
+import { canForge } from './game.js';
+
+const SHORT = { player: 'YOURS', count: 'COUNT', braggart: 'DONNA', gobbo: 'GOBBO' };
+const TARGET_IDS = ['player', 'count', 'braggart', 'gobbo'];
 
 const gazeEyeSvg = (id) => `
   <svg viewBox="0 0 40 26" class="gaze-svg" aria-hidden="true">
@@ -33,6 +37,12 @@ export function mountForgery({ host, brain, round, rng, haptic, onDone }) {
   ov.innerHTML = `
     <div class="forge-card">
       <div class="forge-title">THE FORBIDDEN MOMENT</div>
+      <div class="forge-targets">${TARGET_IDS.map(id => {
+        const ok = canForge(round, id);
+        const short = SHORT[id];
+        return `<button class="forge-chip${id === 'player' ? ' on' : ''}" data-id="${id}" aria-pressed="${id === 'player'}"${ok ? '' : ' disabled'}>${ok ? short : short + ' · SEALED TWICE'}</button>`;
+      }).join('')}</div>
+      <div class="forge-sub" id="forge-sub">Rewrite your own bid.</div>
       <div class="gaze-row">${OPPONENTS.map(o => `
         <div class="gaze-eye" data-id="${o.id}">${gazeEyeSvg(o.id)}<span class="gaze-name">${{ count: 'COUNT', braggart: 'DONNA', gobbo: 'GOBBO' }[o.id]}</span><span class="gaze-warn">WATCHING!</span>
         </div>`).join('')}
@@ -78,16 +88,44 @@ export function mountForgery({ host, brain, round, rng, haptic, onDone }) {
   const sealEl = ov.querySelector('#wax-seal');
   const meltBtn = ov.querySelector('#melt-btn');
   const verdict = ov.querySelector('#forge-verdict');
+  const envBig = ov.querySelector('#forge-env-big');
+  const sub = ov.querySelector('#forge-sub');
+
+  let target = 'player';
+  let targetLocked = false;
+  const startBid = (id) => id === 'player' ? round.playerBid : Math.max(1, Math.round(round.estimates.player * 0.5));
+  const nameOf = (id) => id === 'player' ? 'your' : OPPONENTS.find(o => o.id === id).name;
+  function setTarget(id) {
+    if (targetLocked || !canForge(round, id)) return;
+    target = id;
+    ov.querySelectorAll('.forge-chip').forEach(c => {
+      const on = c.dataset.id === id;
+      c.classList.toggle('on', on);
+      c.setAttribute('aria-pressed', String(on));
+    });
+    sub.textContent = id === 'player'
+      ? 'Rewrite your own bid.'
+      : `Rewrite ${nameOf(id)}'s bid — the winner pays the runner-up's number.`;
+    envBig.innerHTML = svgEnvelope(id === 'player' ? { bid: round.playerBid } : { bid: '?' });
+    setBid(startBid(id));
+  }
+  ov.querySelectorAll('.forge-chip').forEach(c => c.addEventListener('click', () => setTarget(c.dataset.id)));
+  function cycleTarget(dir) {
+    if (targetLocked) return;
+    const enabled = TARGET_IDS.filter(id => canForge(round, id));
+    const i = enabled.indexOf(target);
+    setTarget(enabled[(i + dir + enabled.length) % enabled.length]);
+  }
 
   function setBid(v) {
     bid = Math.max(1, Math.min(max, Math.round(v)));
-    numEl.textContent = bid + 'd';
+    numEl.textContent = (target === 'player' ? '' : '→ ') + bid + 'd';
     const ratio = (bid - 1) / (max - 1);
     knob.style.left = `calc(${(ratio * 100).toFixed(1)}% - 9px)`;
     fill.style.width = `${(ratio * 100).toFixed(1)}%`;
     dialTick(ratio);
   }
-  setBid(round.playerBid);
+  setBid(startBid('player'));
   track.addEventListener('pointerdown', (e) => {
     track.setPointerCapture(e.pointerId);
     const move = (ev) => {
@@ -105,6 +143,8 @@ export function mountForgery({ host, brain, round, rng, haptic, onDone }) {
   function press(e) {
     if (done || holding) return;
     holding = true;
+    targetLocked = true;
+    ov.querySelectorAll('.forge-chip').forEach(c => { if (c.dataset.id !== target) c.disabled = true; });
     holdTime = 0;
     spotted = false;
     meltBtn.classList.add('holding');
@@ -129,6 +169,9 @@ export function mountForgery({ host, brain, round, rng, haptic, onDone }) {
       e.preventDefault();
       const d = (e.shiftKey ? 5 : 1) * (e.code === 'ArrowLeft' ? -1 : 1);
       setBid(bid + d);
+    } else if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
+      e.preventDefault();
+      cycleTarget(e.code === 'ArrowDown' ? 1 : -1);
     } else if (e.code === 'Escape') {
       e.preventDefault();
       back.click();
@@ -147,13 +190,13 @@ export function mountForgery({ host, brain, round, rng, haptic, onDone }) {
     if (smooth) sealHolds(); else crackSnap();
     verdict.className = 'forge-verdict show ' + (smooth ? 'good' : 'bad');
     verdict.textContent = smooth
-      ? 'SMOOTH — PRISTINE SEAL'
+      ? (target === 'player' ? 'SMOOTH — PRISTINE SEAL' : `PRISTINE — IT READ ${round.seals[target].opening.bid}d. NOW ${bid}d.`)
       : reason === 'spotted' ? 'CRACKED — SPOTTED!' : reason === 'burnt' ? 'CRACKED — WAX SPLIT' : 'CRACKED — TOO COLD';
     if (haptic) haptic(smooth ? 'light' : 'heavy');
     setTimeout(() => {
       window.removeEventListener('keydown', keyDown);
       window.removeEventListener('keyup', keyUp);
-      onDone({ bid, cracked: !smooth, reason });
+      onDone({ bid, cracked: !smooth, reason, target });
     }, 950);
   }
 

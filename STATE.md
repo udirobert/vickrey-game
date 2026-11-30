@@ -49,3 +49,21 @@ in page context on remix.gg studio (ego-browser, user's session):
 - ego-browser skill: `ego-browser skill` for API guide; page.evaluate has 15s limit
 - empty shell game "vickrey" (from early git push) still exists — delete later, maybe re-slug
 - platform rules: no external links in game code; sdk.ready() needs timeout race standalone; 30s hard cap on trailers
+
+## NOV 30 ~00:40 GMT — CRITICAL PIPELINE FIX (jam entry was pinned to an old build)
+- The jam entry carries `jamVersionId`. It was stuck on 837bc41f (Nov 29 03:41Z build) because every later API launch ran startBuildReview WITHOUT `gameJamId`.
+- Correct pipeline: saveUploaded {gameId, code, title} -> startBuildReview {gameId, versionId, compatibility:["MOBILE","DESKTOP"], gameJamId:"1c881147-8b84-4233-99e8-713eae204cf9"} -> poll buildReviewStatus {gameId, versionId} -> creator.launch {versionId}.
+- Verify after every launch: gameJam.getGames {slug:"venice"} (paginate with cursor) -> our entry's jamVersionId must equal the new version; game.public.byId {id} -> liveVersionId.
+- Jam closes 2026-11-30T04:59:00Z. Jam id 1c881147-8b84-4233-99e8-713eae204cf9, slug venice.
+- LIVE + JAM ENTRY now: 5aeea5cc-3cb8-4c1e-9cb7-59c0f2c87c0e (P0: lot-1 guaranteed catch, rule + causal lines, real margins, tells fix). Source snapshot /tmp/vk_p0_src, build /tmp/vk_p0_dist.html. Pre-change backup /tmp/vk_backup_001912.
+- Listing name is still "VICKREY-1" publicly; "VICKREY" + description are only STAGED. Studio publishes them via gameVersion.launch {versionId, compatibility, description, publishStagedDetails:true, independentIdentityReview:true, trailersFollow:true} after game.viewer.reviewIdentity checks. Do NOT press Update in the Studio UI: its local copy is the v1 skeleton.
+- ego-browser taskSpace id 15 ("vickrey remix publish"), page p1.
+- 00:53 GMT: P1 LIVE + JAM ENTRY = d5270b4f-331d-4544-85ea-1f5b160ca654 (adds forge-any-envelope: rewrite a rival's bid, frame them, "sealed twice" guard, red-handed penalty). Source snapshot /tmp/vk_p1_src, build /tmp/vk_p1_dist.html. Harness /tmp/vkrec/verify4.mjs (142 checks, 0 failures).
+- 00:54 GMT: listing renamed VICKREY-1 -> VICKREY, description + categories (ACTION, PUZZLE, STRATEGY) published via gameVersion.launch {publishStagedDetails:true,...} on the live version (safe to call on an already-live version; all three reviewIdentity checks returned approved).
+- Balance sims: /tmp/vk_sim2.mjs (bidding/accusing policies), /tmp/vk_sim3.mjs (forge/frame policies), engine copy /tmp/vk_sim_src.
+- 01:05 GMT: P1.1 LIVE + JAM ENTRY = 9672a4b5-c5b1-4262-b472-418ea520db4d (title-how centered, whisper above/near/below, lot-3 whisper hint, clerk-mutter hint on lots 2-3, knife line outranks plain catch line, rival-winner profit labelled THEIR PROFIT/THEY OVERPAID). Snapshot /tmp/vk_p11_src, build /tmp/vk_p11_dist.html.
+- 01:11 GMT: new MOBILE trailer published (/tmp/vkrec/vickrey_trailer_v9b.mp4, 27.4s; frame 0 is now the title screen — the platform uses frame 0 as the listing cover, the old cover was an empty baize). 01:13 GMT: first DESKTOP trailer published (/tmp/vkrec/vickrey_trailer_v9_desktop_c.mp4, 1280x720 with side panels).
+- Trailer pipeline: gameAssets.createGameplayVideoUpload {gameId, platform} -> curl -F file=@x.mp4 uploadUrl -> gameAssets.finalizeGameplayVideo {gameId, platform, videoId} until ready -> game.viewer.reviewTrailer {gameId, platform, videoUrl, coverUrl, cachedOnly:false} (returns "unavailable" intermittently; retry every 20s) -> gameVersion.launch {versionId: live, compatibility, description, publishStagedDetails:true, independentIdentityReview:true, trailersFollow:true}. Recorders: /tmp/vkrec/trailer9.mjs (mobile), trailer10.mjs (desktop native 1280x720).
+- SLUG CHANGED by the rename: public URL is now https://remix.gg/g/vickrey (https://remix.gg/@VoltFalls9831/vickrey redirects there). The old https://remix.gg/@VoltFalls9831/vickrey-1 and /g/vickrey-1 now 404.
+- Verified on the real Remix page (01:20 GMT): lot 1 plays end to end in the host iframe (NET +22d). Note the host overlays a click-to-start button, so the very first click on any game page never reaches the game — platform behaviour, not ours.
+- Local dist/ = P1.1 build (matches live 9672a4b5). To publish again: build, then follow the pipeline above WITH gameJamId; jam closes 04:59 GMT Nov 30.

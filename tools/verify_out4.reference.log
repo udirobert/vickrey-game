@@ -1,0 +1,143 @@
+PASS overflow title-mobile — sh=778 ih=778
+PASS bottombar hidden on title
+PASS purse coins render at boot
+PASS title-how renders rule
+PASS overflow seal-lot1-mobile — sh=778 ih=778
+PASS rule-line visible with rule
+PASS no loupe on lot 1
+PASS appr pill WORTH label
+PASS balance scale rendered
+PASS scale tilts high — angle=20 balance-scale bal-high
+PASS scale tilts low — angle=-20 balance-scale bal-low
+PASS envelope drags unclipped — dy=-401.2562561035156
+PASS lion jaw/glow opens
+PASS overflow tells-lot1-mobile — sh=778 ih=778
+PASS no whisper chips lot1
+PASS no clerk lot1
+PASS no forge-env lot1
+PASS lot1 crack seen (gobbo) — cracked=gobbo
+PASS crack-pulse on cracked env
+PASS coach legend pre-accuse — IL GOBBO'S SEAL IS CRACKED — HE SWAPPED HIS BID. TAP IT TO A
+PASS lot1 dead keys no error
+PASS coach legend flips post-accuse — ACCUSED. RING THE BELL — THE WAX WILL BE CHECKED.
+PASS crack-pulse kept after accuse
+PASS overflow reveal-lot1-mobile — sh=778 ih=778
+PASS settle-why renders — You pay 42d — Count Veridio's bid. Your own 90d is never charged.
+PASS settle-coach catch bounty — Seal broken — Il Gobbo's swapped bid is void. +15d bounty.
+PASS no quip when coach shows
+PASS exactly 4 envelopes in reveal
+PASS no duplicate rival envelopes
+PASS camera returns to zoom ~1 — zoom=1.000
+PASS second-price arc drawn
+PASS loupe back on lot 2
+PASS rule-line compact lot2
+PASS coin-toss to loupe: -4d — 122 -> 118
+PASS overflow tells-lot2-mobile — sh=778 ih=778
+PASS hook legend on lot 2
+PASS forge tile aria-label
+PASS candlelight lit-react on rival — tag=true
+PASS lit-crack consistent with crackSeen — seen=false lit=false
+PASS tell-tags show cue text — ["WORRIES WAX","FAN LAZY","EYES THE BOX"]
+PASS whisper chip aria-label — Buy a whisper of Count Veridio's bid for 3 ducats
+PASS whisper costs WHISPER_COST — 118 -> 115 (cost=3)
+PASS whisper stamps lo–hi band — ▼ 35–39dbelow your appraisal
+PASS whisper vs appraisal — ▼ 35–39dbelow your appraisal
+PASS clerk aria-label
+PASS clerk warded
+PASS accusation pin on
+PASS accusation pin off
+PASS 4 forge target chips
+PASS caught rival chip sealed twice — GOBBO · SEALED TWICE
+PASS count chip selected — Rewrite Count Veridio's bid — the winner pays the runner-up's number.
+PASS forge-num arrow for rival — → 20d
+PASS overflow forge-rival-mobile — sh=778 ih=778
+PASS forgery skilled melt -> smooth — res=smooth verdict="PRISTINE — IT READ 36d. NOW 20d."
+PASS rival verdict names original — PRISTINE — IT READ 36d. NOW 20d.
+PASS smooth melt => playerCrackVisible false — crack=false
+PASS forge target recorded
+PASS forge tile FORGED
+PASS one forge per lot
+PASS settle-why lot2 — Il Gobbo wins — and pays your bid, 40d.
+PASS settle-coach forged line — Your knife turned Count Veridio's 36d into 20d. Nobody saw.
+PASS no hook legend on lot 3
+PASS clerk 1x/night lock
+PASS clerk spent aria-label
+PASS forgery cold release -> cracked — res=cracked
+PASS cold crack => playerCrackVisible true
+PASS overflow dawn-mobile — sh=778 ih=778
+PASS 7-lot strip
+PASS dawn record badge consistent — num=105 badge=true
+PASS strict > record check — n2=109 n1=105 badge=true
+PASS console errors (mobile)
+PASS overflow forge-rival-frame-360 — sh=778 ih=778
+PASS frame: donna forged smooth (360) — res=smooth
+PASS forge tile FORGED (frame)
+PASS frame: coach never whose hand (360) — Seal broken — Donna Superba's bid is void. +15d bounty. The wax proves a swap, never whose hand.
+PASS frame: donna sealed twice on lot 3 (360) — DONNA · SEALED TWICE
+PASS console errors (frame-360)
+PASS overflow forge-rival-frame-667 — sh=375 ih=375
+PASS frame: donna forged smooth (667) — res=smooth
+PASS forge tile FORGED (frame)
+PASS frame: coach never whose hand (667) — Seal broken — Donna Superba's bid is void. +15d bounty. The wax proves a swap, never whose hand.
+PASS frame: donna sealed twice on lot 3 (667) — DONNA · SEALED TWICE
+PASS console errors (frame-667)
+PASS overflow forge-rival-red-360 — sh=778 ih=778
+PASS red: cold release -> cracked (360) — res=cracked
+PASS rival env shows crack on table
+PASS red: coach caught with knife (360) — Caught with the knife in Count Veridio's envelope — your bid is struck. −19d.
+PASS red: envelope restored (360) —  36 Count Veridio2ND PRICE orig=36
+PASS console errors (red-360)
+PASS overflow forge-rival-red-667 — sh=375 ih=375
+PASS red: cold release -> cracked (667) — res=cracked
+PASS rival env shows crack on table
+PASS red: coach caught with knife (667) — Caught with the knife in Count Veridio's envelope — your bid is struck. −19d.
+PASS red: envelope restored (667) —  36 Count Veridio2ND PRICE orig=36
+PASS console errors (red-667)
+PASS settle-why (no accuse)
+PASS settle-coach unchallenged — Il Gobbo's cracked seal went unchallenged — tap cracked wax to accuse.
+PASS console errors (mobile-noaccuse)
+PASS overflow title-375x667 — sh=667 ih=667
+PASS overflow seal-375x667 — sh=667 ih=667
+PASS overflow tells-375x667 — sh=667 ih=667
+PASS overflow reveal-375x667 — sh=667 ih=667
+PASS overflow forge-375x667 — sh=667 ih=667
+PASS console errors (375x667)
+PASS overflow title-desktop — sh=720 ih=720
+PASS overflow seal-desktop — sh=720 ih=720
+PASS overflow tells-lot1-desktop — sh=720 ih=720
+PASS desktop lit-react
+PASS overflow reveal-lot1-desktop — sh=720 ih=720
+PASS overflow reveal-desktop — sh=720 ih=720
+PASS console errors (desktop)
+PASS ARIA invite-env
+PASS ARIA seal elements — {"env":true,"lion":true,"bidnum":true}
+PASS keyboard bid +3 — 53 -> 56
+PASS keyboard shift -5 — 51
+PASS keyboard loupe no-op lot1 — 100 -> 100
+PASS ARIA tells elements (no forge lot1)
+PASS keyboard candle sweep lit-react
+PASS keyboard accuse pin
+PASS aria-pressed true
+PASS lot1 dead keys no error
+PASS keyboard loupe -4d lot2 — 85 -> 81
+PASS keyboard clerk ward
+PASS keyboard escape forge
+PASS shift-1 whisper bought
+PASS keyboard-only full night to dawn
+PASS console errors (keyboard)
+PASS overflow title-844x390 — sh=390 ih=390
+PASS overflow seal-844x390 — sh=390 ih=390
+PASS overflow tells-844x390 — sh=390 ih=390
+PASS overflow reveal-844x390 — sh=390 ih=390
+PASS console errors (844x390)
+PASS overflow title-667x375 — sh=375 ih=375
+PASS overflow seal-667x375 — sh=375 ih=375
+PASS overflow tells-667x375 — sh=375 ih=375
+PASS overflow reveal-667x375 — sh=375 ih=375
+PASS settle-why 667
+PASS overflow forge-rival-667x375 — sh=375 ih=375
+PASS 667 rival forge smooth — PRISTINE — IT READ 36d. NOW 21d.
+PASS console errors (667x375)
+PASS console errors (667x375-noaccuse)
+PASS safe-area-inset rules in dist
+FAILURES: 0

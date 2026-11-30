@@ -1,7 +1,7 @@
 // VICKREY — a masquerade of sealed bids.
 // Tactile tabletop state machine: one stage, four grounded regions,
 // every verb a touch, drag or stamp. No scrolling, no walls of prose.
-import { createNight, createRound, sealAll, playerTamper, revealRound, secondAppraisal } from './game.js';
+import { createNight, createRound, sealAll, playerTamper, revealRound, secondAppraisal, whisperRead, WHISPER_COST } from './game.js';
 import { dateSeed, makeRng } from './rng.js';
 import { makeNonce } from './commit.js';
 import { OPPONENTS } from './opponents.js';
@@ -53,6 +53,10 @@ function button(label, cls, onClick) {
   return b;
 }
 const shortHash = (h) => h ? h.slice(0, 8) : '—';
+// a crack belongs to whichever envelope the knife was in
+const forgedCrackOn = (id) => round && round.playerForgeTarget === id && !!round.playerCrackVisible;
+const rivalCracked = (id, p) => !!p.crackSeen || forgedCrackOn(id);
+const ownCracked = () => !!round && !!round.playerCrackVisible && (round.playerForgeTarget || 'player') === 'player';
 const nameOf = (id) => id === 'player' ? 'You' : OPPONENTS.find(o => o.id === id).name;
 const haptic = (s = 'light') => { try { sdk.hapticFeedback(s); } catch (e) {} };
 const center = (r) => ({ x: r.x + r.width / 2, y: r.y + r.height / 2 });
@@ -146,7 +150,7 @@ function frameLoop(now) {
   requestAnimationFrame(frameLoop);
 }
 requestAnimationFrame(frameLoop);
-window.__vickrey = { get round() { return round; }, camera, fx };
+window.__vickrey = { get round() { return round; }, get brain() { return brain; }, camera, fx };
 
 // ---------- global keyboard layer ----------
 const keyApi = { adjustBid: null, loupe: null, sweep: 0 };
@@ -249,15 +253,17 @@ function rivalsRow(opts = {}) {
     return `<div class="rival-card${opts.compact ? ' small' : ''}" data-id="${o.id}">
       <div class="rival-mask" data-id="${o.id}" role="button" tabindex="0" data-kbtn="1" aria-label="Inspect ${o.name}">${svgMask(o.id, { anim, grudge: night.memory[o.id].grudge })}</div>
       ${opts.envelopes ? `<div class="rival-env" data-id="${o.id}">${svgEnvelope({ cracked: !!p.crackSeen, accused: round && round.playerAccusations.includes(o.id) })}</div>` : ''}
-      <div class="rival-badge"><span class="rival-name">${o.name}</span>${opts.whispers ? `<button class="whisper-chip" data-id="${o.id}" data-drop="whisper">${svgWhisperEar()}<span>6d</span></button>` : ''}</div>
+      <div class="rival-badge"><span class="rival-name">${o.name}</span>${opts.whispers ? `<button class="whisper-chip" data-id="${o.id}" data-drop="whisper" aria-label="Buy a whisper of ${o.name}'s bid for ${WHISPER_COST} ducats">${svgWhisperEar()}<span>${WHISPER_COST}d</span></button>` : ''}</div>
       <div class="tell-tag" data-id="${o.id}">${p.cue ? p.cue.toUpperCase() : ''}</div>
       <div class="whisper-tag" data-id="${o.id}">${round && round.whispers[o.id] ? whisperText(o.id) : ''}</div>
     </div>`;
   }).join('')}</div>`;
 }
 function whisperText(id) {
-  const strong = round.perceive[id].posture === 'strong';
-  return `<span class="wpost ${strong ? 'hi' : 'lo'}">${strong ? '&#9650; HIGH' : '&#9660; LOW'}</span><span class="wline">"${strong ? 'Bidding strong.' : 'Shading low.'}"</span>`;
+  const { lo, hi } = whisperRead(round, id);
+  const est = round.estimates.player;
+  const rel = lo > est ? 'above' : hi < est ? 'below' : 'near';
+  return `<span class="wpost ${rel === 'above' ? 'hi' : 'lo'}">${rel === 'above' ? '&#9650;' : rel === 'below' ? '&#9660;' : '&asymp;'} ${lo}&#8211;${hi}d</span><span class="wline">${rel} your appraisal</span>`;
 }
 
 // ---------- title ----------
@@ -275,7 +281,8 @@ function title() {
     <div class="rivals-row title-rivals">${OPPONENTS.map(o => `<div class="rival-card small"><div class="rival-mask breathe">${svgMask(o.id, { grudge: night.memory[o.id].grudge })}</div></div>`).join('')}</div>`;
   baize.innerHTML = `
     <div class="title-crest">VICKREY</div>
-    <div class="title-sub">Sealed bids · Second price · Watch the wax</div>
+    <div class="title-sub">Everyone seals a bid. The wax remembers.</div>
+    <div class="title-how">Highest bid wins — and pays the <b>second-highest</b>. Catch a cracked seal.</div>
     ${ledger.nights > 0 ? `<div class="title-ledger">Night ${ledger.nights + 1} · Best ${ledger.bestPurse}d</div>` : ''}
     <div class="invite-env" id="invite-env" role="button" tabindex="0" data-kbtn="1" aria-label="Break the seal to enter">${svgEnvelope({})}<div class="invite-label">BREAK THE SEAL</div></div>`;
   dock.innerHTML = '';
@@ -308,6 +315,7 @@ function startRound() {
 function sealPhase() {
   phase = 'seal';
   fx.setTension(0);
+  const first = round.roundIdx === 0;
   const lot = round.lot;
   const est = round.estimates.player;
   updateCandles();
@@ -319,10 +327,11 @@ function sealPhase() {
       <div class="lot-info">
         <div class="lot-name">${lot.name}</div>
         <div class="lot-chips">${lot.props.map(p => `<span class="chip">${p.toUpperCase()}</span>`).join('')}<span class="chip mystery">? ${lot.hidden.toUpperCase()}</span></div>
-        <div class="appr-pill${lot.unsounded ? ' unsounded' : ''}" id="appr-pill">&asymp; <b id="appr-num">${est}</b>d ${lot.unsounded ? '<i>UNSOUNDED</i>' : ''}</div>
+        <div class="appr-pill${lot.unsounded ? ' unsounded' : ''}" id="appr-pill">WORTH &asymp; <b id="appr-num">${est}</b>d ${lot.unsounded ? '<i>UNSOUNDED</i>' : ''}</div>
       </div>
-      <button class="prop loupe-prop" id="loupe" data-drop="loupe" aria-label="Hire second appraiser for 4 ducats">${svgLoupe()}<span class="prop-price">4d</span></button>
+      ${first ? '' : `<button class="prop loupe-prop" id="loupe" data-drop="loupe" aria-label="Hire second appraiser for 4 ducats">${svgLoupe()}<span class="prop-price">4d</span></button>`}
     </div>
+    <div class="rule-line${first ? '' : ' compact'}">${first ? 'Highest bid wins — and pays the <b>second-highest</b> bid, never its own.' : 'WINNER PAYS THE 2ND-HIGHEST BID'}</div>
     <div class="scale-slot" id="scale-slot">${svgBalanceScale(est, est, lot.unsounded)}</div>
     <div class="env-zone">
       <div class="player-env" id="player-env" role="button" tabindex="0" data-kbtn="1" aria-label="Drag or press Enter to seal and feed bid to Lion">${svgEnvelope({})}<div class="env-bidnum" id="env-bidnum" role="button" tabindex="0" data-kbtn="1" aria-label="Edit bid amount">${est}</div></div>
@@ -385,7 +394,7 @@ function sealPhase() {
 
   // second appraiser — the brass loupe
   const loupe = $('#loupe');
-  loupe.onclick = () => {
+  if (loupe) loupe.onclick = () => {
     if (round.secondAppraisalUsed) return;
     if (night.purse < 4) {
       loupe.classList.add('shake');
@@ -408,7 +417,7 @@ function sealPhase() {
     if (!bidTouched) setBid(refined, true);
     else setBid(bid, true);
   };
-  keyApi.loupe = () => loupe.click();
+  keyApi.loupe = loupe ? () => loupe.click() : null;
 
   // lion eyes track the pointer
   const lion = $('#lion');
@@ -497,21 +506,29 @@ function tellsPhase() {
   paperRustle();
   setTimeout(paperRustle, 180);
   updateCandles();
-  mid.innerHTML = `<div class="lion-hero idle" id="lion">${svgLionMouth()}</div>` + rivalsRow({ envelopes: false, whispers: true });
+  const first = round.roundIdx === 0;
+  const cracked = OPPONENTS.find(o => round.perceive[o.id] && round.perceive[o.id].crackSeen);
+  mid.innerHTML = `<div class="lion-hero idle" id="lion">${svgLionMouth()}</div>` + rivalsRow({ envelopes: false, whispers: !first });
   const lot = round.lot;
   baize.innerHTML = `
     <div class="lot-strip-recap"><b>${lot.name}</b> · &asymp; ${round.estimates.player}d · ${lot.props.map(p => p.toUpperCase()).join(' · ')}</div>
     <div class="tell-envs">
       ${OPPONENTS.map(o => {
         const p = round.perceive[o.id];
-        return `<div class="tell-env-cell"><div class="rival-env" data-id="${o.id}" role="button" tabindex="0" data-kbtn="1" aria-label="Accuse ${o.name}" aria-pressed="${round.playerAccusations.includes(o.id)}">${svgEnvelope({ cracked: !!p.crackSeen, dimCrack: !!p.crackSeen, accused: round.playerAccusations.includes(o.id) })}</div></div>`;
+        return `<div class="tell-env-cell"><div class="rival-env${first && p.crackSeen ? ' crack-pulse' : ''}" data-id="${o.id}" role="button" tabindex="0" data-kbtn="1" aria-label="Accuse ${o.name}" aria-pressed="${round.playerAccusations.includes(o.id)}">${svgEnvelope({ cracked: rivalCracked(o.id, p), dimCrack: !!p.crackSeen && !forgedCrackOn(o.id) && !first, accused: round.playerAccusations.includes(o.id) })}</div></div>`;
       }).join('')}
     </div>
-    <div class="table-legend">SWEEP LIGHT TO INSPECT · TAP ENVELOPE TO ACCUSE</div>
-    <div class="table-lower">
-      <div class="player-env-sealed" id="forge-env" role="button" tabindex="0" data-kbtn="1" aria-label="Swap your sealed envelope">${svgEnvelope({ bid: round.playerBid, warded: round.playerBribed })}<div class="forge-glow">SWAP</div></div>
-      <button class="prop clerk-prop${night.clerkAvailable ? '' : ' spent'}" id="clerk" data-drop="clerk">${svgClerkHand()}<span class="prop-price">${night.clerkAvailable ? '10d' : 'SPENT'}</span><span class="prop-sub">ward</span></button>
-    </div>`;
+    <div class="table-legend${first ? ' coach' : ''}">${first
+      ? (cracked && !round.playerAccusations.includes(cracked.id)
+          ? `${cracked.name.toUpperCase()}'S SEAL IS CRACKED — HE SWAPPED HIS BID. TAP IT TO ACCUSE.`
+          : 'ACCUSED. RING THE BELL — THE WAX WILL BE CHECKED.')
+      : 'SWEEP LIGHT TO INSPECT · TAP ENVELOPE TO ACCUSE'}</div>
+    ${round.roundIdx === 1 ? `<div class="table-legend coach hook">YOU PAY THE RUNNER-UP'S BID — SO THE RUNNER-UP'S ENVELOPE IS THE ONE WORTH FORGING.</div>` : ''}
+    ${round.roundIdx === 2 ? `<div class="table-legend coach whisper-hint">IL GOBBO RARELY BIDS ABOVE WORTH — UNLESS HE SWAPPED. A ${WHISPER_COST}d WHISPER SHOWS WHAT HE WROTE.</div>` : ''}
+    ${first ? '' : `<div class="table-lower">
+      <div class="player-env-sealed${round.playerTampered ? ' spent' : ''}" id="forge-env" role="button" tabindex="0" data-kbtn="1" aria-label="Forge an envelope — yours or a rival's">${svgEnvelope({ bid: round.playerBid, cracked: ownCracked(), warded: round.playerBribed })}<div class="forge-glow">${round.playerTampered ? ((round.playerForgeTarget || 'player') === 'player' ? 'SWAPPED' : 'FORGED') : 'FORGE'}</div></div>
+      <button class="prop clerk-prop${night.clerkAvailable ? '' : ' spent'}" id="clerk" data-drop="clerk" aria-label="${night.clerkAvailable ? 'Pay the clerk 10 ducats to ward your envelope from the audit' : 'Clerk already paid tonight'}">${svgClerkHand()}<span class="prop-price">${night.clerkAvailable ? '10d' : 'SPENT'}</span><span class="prop-sub">ward</span></button>
+    </div>`}`;
   dock.innerHTML = '';
   const bell = button('RING THE BELL', 'primary', () => { haptic('medium'); inquisitorDrum(); revealPhase(); });
   bell.innerHTML = `${svgBell()}<span>REVEAL</span>`;
@@ -538,8 +555,15 @@ function tellsPhase() {
       const i = round.playerAccusations.indexOf(id);
       if (i >= 0) round.playerAccusations.splice(i, 1); else round.playerAccusations.push(id);
       const p = round.perceive[id];
-      envEl.innerHTML = svgEnvelope({ cracked: !!p.crackSeen, dimCrack: !!p.crackSeen, accused: round.playerAccusations.includes(id) });
+      envEl.innerHTML = svgEnvelope({ cracked: rivalCracked(id, p), dimCrack: !!p.crackSeen && !forgedCrackOn(id) && !first, accused: round.playerAccusations.includes(id) });
       envEl.setAttribute('aria-pressed', String(round.playerAccusations.includes(id)));
+      if (first) {
+        envEl.classList.toggle('crack-pulse', !!p.crackSeen);
+        const leg = $('.table-legend');
+        if (leg) leg.textContent = cracked && !round.playerAccusations.includes(cracked.id)
+          ? `${cracked.name.toUpperCase()}'S SEAL IS CRACKED — HE SWAPPED HIS BID. TAP IT TO ACCUSE.`
+          : 'ACCUSED. RING THE BELL — THE WAX WILL BE CHECKED.';
+      }
       if (round.playerAccusations.includes(id)) {
         const r = envEl.getBoundingClientRect();
         fx.stampRing(r.x + r.width / 2, r.y + r.height / 2, '#c84a5e');
@@ -552,14 +576,14 @@ function tellsPhase() {
       e.stopPropagation();
       const id = w.dataset.id;
       if (round.whispers[id]) return;
-      if (night.purse < 6) {
+      if (night.purse < WHISPER_COST) {
         w.classList.add('shake');
         const s = w.querySelector('span'); const t = s.textContent;
         s.textContent = 'SHORT'; setTimeout(() => { s.textContent = t; w.classList.remove('shake'); }, 900);
         return;
       }
-      night.purse -= 6; setPurse(night.purse);
-      fx.flyCoins(purseRect(), w.getBoundingClientRect(), 6, () => coinClink(1));
+      night.purse -= WHISPER_COST; setPurse(night.purse);
+      fx.flyCoins(purseRect(), w.getBoundingClientRect(), WHISPER_COST, () => coinClink(1));
       round.whispers[id] = true;
       w.disabled = true; w.classList.add('bought');
       $(`.whisper-tag[data-id="${id}"]`).innerHTML = whisperText(id);
@@ -568,7 +592,7 @@ function tellsPhase() {
   });
   // clerk's gloved hand — one ward per night
   const clerk = $('#clerk');
-  clerk.onclick = () => {
+  if (clerk) clerk.onclick = () => {
     if (!night.clerkAvailable) return;
     if (night.purse < 10) {
       clerk.classList.add('shake');
@@ -582,10 +606,12 @@ function tellsPhase() {
     round.playerBribed = true;
     clerk.classList.add('spent');
     clerk.querySelector('.prop-price').textContent = 'WARDED';
-    $('#forge-env').innerHTML = svgEnvelope({ bid: round.playerBid, warded: true }) + '<div class="forge-glow">SWAP</div>';
+    const fenv = $('#forge-env');
+    if (fenv) fenv.innerHTML = svgEnvelope({ bid: round.playerBid, cracked: ownCracked(), warded: true }) + `<div class="forge-glow">${round.playerTampered ? ((round.playerForgeTarget || 'player') === 'player' ? 'SWAPPED' : 'FORGED') : 'FORGE'}</div>`;
   };
-  // the forbidden moment — pull your envelope back out
-  $('#forge-env').addEventListener('pointerdown', () => tamperOverlay());
+  // the forbidden moment — pull an envelope back out, yours or a rival's
+  const forgeEnv = $('#forge-env');
+  if (forgeEnv) forgeEnv.addEventListener('pointerdown', () => { if (!round.playerTampered) tamperOverlay(); });
 }
 
 function tamperOverlay() {
@@ -605,12 +631,21 @@ function tamperOverlay() {
       phase = 'tells';
       if (!res) return;
       paperRustle();
-      await playerTamper(round, res.bid, rng, { crackOverride: res.cracked });
-      $('#forge-env').innerHTML = svgEnvelope({ bid: res.bid, cracked: round.playerCrackVisible, warded: round.playerBribed }) + '<div class="forge-glow">SWAPPED</div>';
+      await playerTamper(round, res.bid, rng, { crackOverride: res.cracked, target: res.target });
+      const own = (res.target || 'player') === 'player';
+      const fenv = $('#forge-env');
+      fenv.innerHTML = svgEnvelope({ bid: own ? res.bid : round.playerBid, cracked: ownCracked(), warded: round.playerBribed }) + `<div class="forge-glow">${own ? 'SWAPPED' : 'FORGED'}</div>`;
+      fenv.classList.add('spent');
       if (round.playerCrackVisible) {
         crackSnap();
-        const r = $('#forge-env').getBoundingClientRect();
-        fx.waxShatter(r.x + r.width / 2, r.y + r.height / 2, 12);
+        const anchor = own ? fenv : $(`.rival-env[data-id="${res.target}"]`);
+        if (anchor) {
+          if (!own) {
+            anchor.innerHTML = svgEnvelope({ cracked: true, accused: round.playerAccusations.includes(res.target) });
+          }
+          const r = anchor.getBoundingClientRect();
+          fx.waxShatter(r.x + r.width / 2, r.y + r.height / 2, 12);
+        }
         document.querySelectorAll('.rival-mask').forEach(m => m.classList.add('glint'));
       }
     },
@@ -638,7 +673,7 @@ async function revealPhase() {
     const cell = el('div', 'r-env', '');
     cell.dataset.id = id;
     const p = id === 'player' ? null : round.perceive[id];
-    cell.innerHTML = svgEnvelope({ cracked: !!(p && p.crackSeen) || (id === 'player' && round.playerCrackVisible), accused: id !== 'player' && round.playerAccusations.includes(id), warded: id === 'player' && round.playerBribed, hash: id === 'player' ? '#' + shortHash(round.seals[id].published) : null }) + `<div class="r-env-name">${nameOf(id)}</div>`;
+    cell.innerHTML = svgEnvelope({ cracked: id === 'player' ? ownCracked() : rivalCracked(id, p || {}), accused: id !== 'player' && round.playerAccusations.includes(id), warded: id === 'player' && round.playerBribed, hash: id === 'player' ? '#' + shortHash(round.seals[id].published) : null }) + `<div class="r-env-name">${nameOf(id)}</div>`;
     table.append(cell);
     envEls[id] = cell;
   }
@@ -654,7 +689,7 @@ async function revealPhase() {
     paperRustle();
     const r = cell.getBoundingClientRect();
     fx.waxShatter(r.x + r.width / 2, r.y + r.height / 2, 8);
-    cell.innerHTML = svgEnvelope({ opened: true, bid, cracked: !!(p && p.crackSeen) || (id === 'player' && round.playerCrackVisible), accused, warded: id === 'player' && round.playerBribed }) + `<div class="r-env-name">${nameOf(id)}</div>`;
+    cell.innerHTML = svgEnvelope({ opened: true, bid, cracked: id === 'player' ? ownCracked() : rivalCracked(id, p || {}), accused, warded: id === 'player' && round.playerBribed }) + `<div class="r-env-name">${nameOf(id)}</div>`;
     await wait(520);
     if (result.voided[id]) {
       voidImpact();
@@ -734,17 +769,51 @@ function settlePhase(result) {
   const quipKey = result.winner === 'player' ? 'loses' : result.winner ? 'wins' : 'loses';
   const quip = rng.pick(VOICE[quipId][quipKey] || VOICE[quipId].loses);
 
+  let why = '';
+  if (result.winner === 'player') {
+    why = result.priceSetter
+      ? `You pay <b>${result.price}d</b> — ${nameOf(result.priceSetter)}'s bid. Your own ${result.openings.player.bid}d is never charged.`
+      : `No rival bid stands — you pay your own <b>${result.price}d</b>.`;
+  } else if (result.winner) {
+    why = result.priceSetter === 'player'
+      ? `${wname} wins — and pays <b>your</b> bid, ${result.price}d.`
+      : `${wname} wins and pays ${nameOf(result.priceSetter)}'s bid, <b>${result.price}d</b>.`;
+  }
+  let coach = '';
+  const redHandedEv = result.events.find(e => e.type === 'player-caught' && e.redHanded);
+  const framedEv = result.events.find(e => e.type === 'opponent-caught' && e.framed);
+  if (redHandedEv) {
+    coach = `Caught with the knife in ${nameOf(redHandedEv.target)}'s envelope — your bid is struck. <b class="bad">−${redHandedEv.fine}d</b>.`;
+  } else if (framedEv && framedEv.reward) {
+    coach = `Seal broken — ${nameOf(framedEv.id)}'s bid is void. <b>+${framedEv.reward}d</b> bounty. The wax proves a swap, never whose hand.`;
+  } else if (result.forged && !result.forged.redHanded && !result.voided[result.forged.target]) {
+    coach = `Your knife turned ${nameOf(result.forged.target)}'s ${result.forged.original}d into ${result.forged.written}d. Nobody saw.`;
+  } else if (catchEv) {
+    coach = `Seal broken — ${nameOf(catchEv.id)}'s swapped bid is void. <b>+${catchEv.reward}d</b> bounty.`;
+  } else if (framedEv && !framedEv.reward) {
+    coach = `The audit found ${nameOf(framedEv.id)}'s seal broken — your handiwork, ${framedEv.id === 'braggart' ? 'her' : 'his'} fine.`;
+  } else {
+    const missed = OPPONENTS.find(o => round.perceive[o.id] && round.perceive[o.id].crackSeen
+      && !round.playerAccusations.includes(o.id) && !result.voided[o.id]);
+    if (missed) coach = `${missed.name}'s cracked seal went unchallenged — tap cracked wax to accuse.`;
+    else if (roundIdx >= 1 && roundIdx <= 2) {
+      const slipped = OPPONENTS.find(o => round.tamperers[o.id] && !result.voided[o.id]);
+      if (slipped) coach = `The clerk mutters: ${slipped.name}'s envelope was swapped — unchallenged. A whisper would have shown it.`;
+    }
+  }
+
   $('#settle-slot').innerHTML = `
     <div class="settle-card">
       <div class="settle-strip">
         <span class="settle-item">WORTH <b>${result.trueValue}d</b><i>${hidden}</i></span>
         <span class="settle-item">${result.winner === 'player' ? 'YOU PAY' : wname.toUpperCase() + ' PAYS'} <b>${result.price}d</b> (2ND)</span>
-        <span class="settle-item ${profit >= 0 ? 'good' : 'bad'}">${profit >= 0 ? 'PROFIT' : 'OVERPAID'} <b>${profit >= 0 ? '+' : '−'}${Math.abs(profit)}d</b></span>
+        <span class="settle-item ${result.winner !== 'player' ? '' : profit >= 0 ? 'good' : 'bad'}">${result.winner === 'player' ? (profit >= 0 ? 'PROFIT' : 'OVERPAID') : (profit >= 0 ? 'THEIR PROFIT' : 'THEY OVERPAID')} <b>${profit >= 0 ? '+' : '−'}${Math.abs(profit)}d</b></span>
         ${catchEv ? `<span class="settle-item good">CATCH <b>+${catchEv.reward}d</b></span>` : ''}
         ${fineEv ? `<span class="settle-item bad">FINE <b>−${fineEv.fine}d</b></span>` : ''}
       </div>
       <div class="settle-net ${result.playerNet >= 0 ? 'good' : 'bad'}">NET ${result.playerNet >= 0 ? '+' : '−'}${Math.abs(result.playerNet)}d</div>
-      <div class="settle-quip"><i>${quip}</i></div>
+      ${why ? `<div class="settle-why">${why}</div>` : ''}
+      ${coach ? `<div class="settle-coach">${coach}</div>` : `<div class="settle-quip"><i>${quip}</i></div>`}
     </div>`;
 
   const net = result.playerNet;
