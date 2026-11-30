@@ -300,7 +300,7 @@ function title() {
       fx.stampRing(r.x + r.width / 2, r.y + r.height / 2);
       titleBell();
     }, 120);
-    setTimeout(startRound, 560);
+    setTimeout(startRound, 360);
   }, { once: true });
 }
 
@@ -485,16 +485,16 @@ function sealPhase() {
     waxStamp();
     const lr = lionRect();
     fx.stampRing(lr.x + lr.width / 2, lr.y + lr.height * 0.8);
-    setTimeout(envelopeDrop, 200);
+    setTimeout(envelopeDrop, 160);
     fx.smokePuff(lr.x + lr.width / 2, lr.y + lr.height * 0.75);
     lion.classList.add('snap');
     camera.kick(0.3);
-    setTimeout(() => lion.classList.remove('snap'), 400);
+    setTimeout(() => lion.classList.remove('snap'), 340);
     await sealAll(round);
     const hash = shortHash(round.seals.player.published);
     $('.lion-cue').innerHTML = `SEALED · <code>#${hash}</code>`;
     stage.removeEventListener('pointermove', trackEyes);
-    setTimeout(tellsPhase, 650);
+    setTimeout(tellsPhase, 400);
   }
 }
 
@@ -527,9 +527,9 @@ function tellsPhase() {
     </div>
     <div class="table-legend${first ? ' coach' : ''}">${first ? lot1Legend(cracked) : 'SWEEP LIGHT TO INSPECT · TAP ENVELOPE TO ACCUSE'}</div>
     ${round.roundIdx === 1 ? `<div class="table-legend coach hook">YOU PAY THE RUNNER-UP'S BID — SO THE RUNNER-UP'S ENVELOPE IS THE ONE WORTH FORGING.</div>` : ''}
-    ${round.roundIdx === 2 ? `<div class="table-legend coach whisper-hint">IL GOBBO RARELY BIDS ABOVE WORTH — UNLESS HE SWAPPED. A ${WHISPER_COST}d WHISPER SHOWS WHAT HE WROTE.</div>` : ''}
+    ${round.roundIdx === 2 ? `<div class="table-legend coach whisper-hint">A SWAPPER'S BID LIES ABOVE WORTH. A ${WHISPER_COST}d WHISPER SHOWS WHAT THEY WROTE.</div>` : ''}
     ${first ? '' : `<div class="table-lower">
-      <div class="player-env-sealed${round.playerTampered ? ' spent' : ''}" id="forge-env" role="button" tabindex="0" data-kbtn="1" aria-label="Forge an envelope — yours or a rival's">${svgEnvelope({ bid: round.playerBid, cracked: ownCracked(), warded: round.playerBribed })}<div class="forge-glow">${round.playerTampered ? ((round.playerForgeTarget || 'player') === 'player' ? 'SWAPPED' : 'FORGED') : 'FORGE'}</div></div>
+      <div class="player-env-sealed${round.playerTampered ? ' spent' : round.roundIdx === 1 ? ' forge-invite' : ''}" id="forge-env" role="button" tabindex="0" data-kbtn="1" aria-label="Forge an envelope — yours or a rival's">${svgEnvelope({ bid: round.playerBid, cracked: ownCracked(), warded: round.playerBribed })}<div class="forge-glow">${round.playerTampered ? ((round.playerForgeTarget || 'player') === 'player' ? 'SWAPPED' : 'FORGED') : 'FORGE'}</div></div>
       <button class="prop clerk-prop${night.clerkAvailable ? '' : ' spent'}" id="clerk" data-drop="clerk" aria-label="${night.clerkAvailable ? 'Pay the clerk 10 ducats to ward your envelope from the audit' : 'Clerk already paid tonight'}">${svgClerkHand()}<span class="prop-price">${night.clerkAvailable ? '10d' : 'SPENT'}</span><span class="prop-sub">ward</span></button>
     </div>`}`;
   dock.innerHTML = '';
@@ -612,7 +612,7 @@ function tellsPhase() {
   };
   // the forbidden moment — pull an envelope back out, yours or a rival's
   const forgeEnv = $('#forge-env');
-  if (forgeEnv) forgeEnv.addEventListener('pointerdown', () => { if (!round.playerTampered) tamperOverlay(); });
+  if (forgeEnv) forgeEnv.addEventListener('pointerdown', () => { if (!round.playerTampered) { forgeEnv.classList.remove('forge-invite'); tamperOverlay(); } });
 }
 
 function tamperOverlay() {
@@ -691,7 +691,7 @@ async function revealPhase() {
     const r = cell.getBoundingClientRect();
     fx.waxShatter(r.x + r.width / 2, r.y + r.height / 2, 8);
     cell.innerHTML = svgEnvelope({ opened: true, bid, cracked: id === 'player' ? ownCracked() : rivalCracked(id, p || {}), accused, warded: id === 'player' && round.playerBribed }) + `<div class="r-env-name">${nameOf(id)}</div>`;
-    await wait(520);
+    await wait(340);
     if (result.voided[id]) {
       voidImpact();
       camera.focusEl(cell, { zoom: 1.24 });
@@ -706,13 +706,13 @@ async function revealPhase() {
       if (ev && ev.fine) fx.floatText(rr.x + rr.width / 2, rr.y, `-${ev.fine}d`, 'bad');
       if (ev && ev.reward) fx.floatText(rr.x + rr.width / 2, rr.y, `+${ev.reward}d`, 'good');
       if (id === 'player') gasp();
-      await wait(420);
+      await wait(320);
     } else if (result.verified[id]) {
       sealHolds();
       const rr = cell.getBoundingClientRect();
       fx.stampRing(rr.x + rr.width / 2, rr.y + rr.height / 2, '#7fd6a0');
       cell.innerHTML = svgEnvelope({ opened: true, bid, verified: true, audited: round.auditHappens && round.auditTarget === id && !accused, accused, warded: id === 'player' && round.playerBribed }) + `<div class="r-env-name">${nameOf(id)}</div>`;
-      await wait(340);
+      await wait(260);
     }
   }
   // fast-forward remainder after skip

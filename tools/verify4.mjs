@@ -181,6 +181,7 @@ const browser = await chromium.launch({ executablePath: EXE });
   await toTells(page);
   await noOverflow(page, 'tells-lot2-mobile');
   ok('hook legend on lot 2', await page.locator('.table-legend.hook').count() === 1);
+  ok('forge-invite pulses on lot 2', await page.locator('#forge-env.forge-invite').count() === 1);
   ok('forge tile aria-label', (await page.locator('#forge-env').getAttribute('aria-label')) === "Forge an envelope — yours or a rival's");
   await page.screenshot({ path: SHOT + 'n_lot2_tells_hook_360.png' });
 
@@ -282,6 +283,8 @@ const browser = await chromium.launch({ executablePath: EXE });
     await page.waitForTimeout(250);
     if (r === 2) {
       ok('no hook legend on lot 3', await page.locator('.table-legend.hook').count() === 0);
+      ok('lot3 whisper-hint generic', await page.evaluate(() => { const el = document.querySelector('.whisper-hint'); return !!el && el.textContent.includes("SWAPPER'S BID") && !el.textContent.includes('GOBBO'); }));
+      ok('no forge-invite on lot 3', await page.locator('#forge-env.forge-invite').count() === 0);
       ok('clerk 1x/night lock', (await page.textContent('#clerk .prop-price')) === 'SPENT');
       ok('clerk spent aria-label', (await page.locator('#clerk').getAttribute('aria-label')) === 'Clerk already paid tonight');
       await tap(page, '#forge-env');

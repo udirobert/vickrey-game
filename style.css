@@ -327,6 +327,12 @@ body {
   animation: forgePulse 1.4s ease-in-out infinite;
 }
 @keyframes forgePulse { 0%,100% { opacity: .4; text-shadow: none; } 50% { opacity: 1; text-shadow: 0 0 8px #c03048; } }
+.player-env-sealed.forge-invite { animation: forgeInvite 1.4s ease-in-out infinite; }
+.player-env-sealed.forge-invite .forge-glow { color: #f3cf6b; font-weight: bold; }
+@keyframes forgeInvite {
+  0%, 100% { filter: drop-shadow(0 0 3px rgba(243,207,107,.5)); transform: scale(1); }
+  50% { filter: drop-shadow(0 0 11px rgba(255,140,60,.95)) drop-shadow(0 0 4px rgba(243,207,107,.8)); transform: scale(1.04); }
+}
 .clerk-prop { width: 56px; }
 
 /* forge overlay */
