@@ -10,7 +10,7 @@ import astrolabeArtUrl from '../../art/lots/astrolabe.webp';
 import fanArtUrl from '../../art/lots/fan.webp';
 import reliquaryArtUrl from '../../art/lots/reliquary.webp';
 import clockArtUrl from '../../art/lots/clock.webp';
-import { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual, playOpeningRitualInteractive } from './ritual.js';
+import { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual, playOpeningRitualInteractive, playPerfectOpeningInteractive } from './ritual.js';
 import { unlockAudio, startAmbient, playVoiceSequence, clipsForReactions, toggleMuted, isMuted, audioDebug, playSfx } from './audio.js';
 import { RIVALS, makeMemory, dealRound, resolveRound, readingLines, FINES } from './practice-game.js';
 
@@ -272,7 +272,8 @@ function formatSignedDucats(value) {
 }
 
 function makePracticeTable(round = 0) {
-  const practiceLots = deployment.demo.lots.filter((lot) => !lot.verification?.consumed);
+  const nowSec = Math.floor(Date.now() / 1000);
+  const practiceLots = deployment.demo.lots.filter((lot) => !lot.verification?.consumed && Number(lot.closeTime || 0) > nowSec);
   const source = practiceLots[round % practiceLots.length] || deployment.demo.lots[0];
   const meta = {
     ...source,
@@ -502,6 +503,56 @@ function renderVerdictBreakdown(causal, reactions, contrastClass = '') {
   `;
 }
 
+
+// Perfect-table tell pools. At the sealed table there is nothing to steal —
+// posture leaks confidence and appetite, never numbers, and the leak is real:
+// it was fixed at seed time against the encrypted bid itself.
+const CHAIN_TELLS = {
+  count: {
+    strong: [
+      'He unfolds and refolds his cuff exactly once — settled, certain.',
+      'He meets your eyes through the white mask: measuring.',
+    ],
+    weak: [
+      'He fingers the wax of his own envelope, unsatisfied.',
+      'He glances at the lot a second time, then away.',
+    ],
+  },
+  donna: {
+    strong: [
+      'She fans herself fast — the fan never lies about wanting.',
+      'She leans forward over the table, hungry.',
+    ],
+    weak: [
+      'She fans herself slow, barely interested.',
+      'She sighs at the lot like a creditor.',
+    ],
+  },
+  gobbo: {
+    strong: [
+      'He smiles at his own sealed envelope like a man already counting winnings.',
+      'He sits too still — the stillness of a trap already set.',
+    ],
+    weak: [
+      'He keeps recounting on his fingers, dissatisfied.',
+      'He eyes the appraisal board and shakes his hood once.',
+    ],
+  },
+};
+
+function chainTonight(data, rivalId, lotMeta) {
+  const performance = lotMeta?.performance?.[rivalId];
+  if (!performance) return null;
+  const pool = CHAIN_TELLS[rivalId]?.[performance.posture === 'strong' ? 'strong' : 'weak'];
+  if (!pool) return null;
+  const seed = (Number(lotMeta.lotId) || 0) * 7 + rivalId.length;
+  const lines = [pool[seed % pool.length]];
+  if (performance.prestigeHungry) {
+    lines.push('This is a name-making lot, and she knows it — the fan barely rests.');
+  }
+  return lines;
+}
+
 function renderInspectCard(data) {
   const inspecting = state.inspecting;
   if (!inspecting || !data) return '';
@@ -532,13 +583,21 @@ function renderInspectCard(data) {
   const roundLive = !!(state.mode === 'practice' && dealt && !state.practice?.lot?.settled);
   // watching is the game: tonight's behavior leaks the envelope's posture.
   // the crack sign never lies — uncertainty lives in what you didn't see.
+  const chainLive = !roundLive && state.mode !== 'practice' && data?.meta?.performance && !data?.lot?.settled;
+  const chainLines = chainLive ? chainTonight(data, rivalId, data.meta) : null;
   const tonight = roundLive
     ? `<div class="tonight-tells">
         <span class="card-kicker">tonight, if you watch</span>
         ${dealt.tells.map((tell) => `<p class="tell-line">${escapeHtml(tell)}</p>`).join('')}
         ${dealt.crackSeen ? '<p class="tell-crack">There is a hairline crack in his wax — the seal has been opened once already.</p>' : ''}
       </div>`
-    : '';
+    : chainLines
+      ? `<div class="tonight-tells">
+          <span class="card-kicker">tonight, if you watch</span>
+          ${chainLines.map((tell) => `<p class="tell-line">${escapeHtml(tell)}</p>`).join('')}
+          <p class="tell-sealed">There is no crack to find at this table — only behavior. The mathematics sees to it.</p>
+        </div>`
+      : '';
   const habits = [
     'He checks the appraisal before reaching for ink. Discipline keeps profit intact, but discipline can still lose to appetite.',
     'She reaches past value because winning is the performance. The fan never lies about wanting — watch it.',
@@ -707,6 +766,17 @@ function renderPracticeVerdictCard(data, reveal) {
   `;
 }
 
+
+function inferenceLine(data, reveal, evaluation) {
+  const price = Number(reveal.secondPrice || 0);
+  const userSeat = evaluation?.userSeat ?? -1;
+  const userWon = userSeat >= 0 && reveal.winnerIndex === userSeat;
+  if (userWon) {
+    return `You set the ceiling; someone here wrote ${price}d and made your price. Whose hand it was, the room will never know — their envelope is uncomputable, even to the clerk.`;
+  }
+  return `Someone wrote ${price}d — the number that set the price. It was not read out, it never will be. At the paper table you would know exactly who; here you only know it was not the winner.`;
+}
+
 function renderPerfectVerdictCard(data, reveal, evaluation) {
   const userSeat = evaluation?.userSeat ?? -1;
   const userInLot = userSeat >= 0;
@@ -741,6 +811,7 @@ function renderPerfectVerdictCard(data, reveal, evaluation) {
         </div>
       </div>
       <p class="verdict-summary">Public decryption opened only the winner and second price. The losing ciphertexts remain sealed.</p>
+      <p class="verdict-inference">${escapeHtml(inferenceLine(data, reveal, evaluation))}</p>
       ${reaction ? `<div class="perfect-reaction"><q><b>${escapeHtml(reaction.speaker)}:</b> ${escapeHtml(reaction.line)}</q></div>` : ''}
       <div class="verdict-actions">
         ${evaluation?.userHasBid ? `<button class="wax-button secondary" data-action="decrypt-own" ${isBusy() ? 'disabled' : ''}>${state.phase === 'decrypting-own' ? 'Signing…' : 'Verify my bid'}</button>` : ''}
@@ -835,10 +906,22 @@ function syncStageMeasurements() {
   document.documentElement.style.setProperty('--dock-height', `${height}px`);
 }
 
+
+// Fresh lots first: directed performances with time still on the clock.
+// Expired seed history stays in the record but never greets a visitor.
+function pickFreshLot(lots) {
+  const now = Math.floor(Date.now() / 1000);
+  const live = (lot) => !lot.verification?.consumed && Number(lot.closeTime || 0) > now;
+  return lots.find((lot) => lot.directed && live(lot))
+    || lots.find((lot) => live(lot))
+    || lots.find((lot) => !lot.verification?.consumed)
+    || lots[0];
+}
+
 function getSceneData() {
   if (state.mode === 'practice') return state.practice;
   if (state.account) return state.lotData;
-  const firstLot = deployment.demo.lots.find((lot) => !lot.verification?.consumed) || deployment.demo.lots[0];
+  const firstLot = pickFreshLot(deployment.demo.lots);
   if (!firstLot) return null;
   return {
     preview: true,
@@ -965,7 +1048,9 @@ function renderOpponent(data, index) {
   const isSpeaking = state.speakingName === seat.character.name;
   const rivalId = RIVALS[index]?.id;
   const dealt = data?.practice && !data?.lot?.settled ? data?.deal?.rivals?.[rivalId] : null;
-  const tellAnim = dealt?.anim ? `tell-${dealt.anim}` : '';
+  const chainPerf = !dealt && !data?.practice && !data?.lot?.settled ? data?.meta?.performance?.[rivalId] : null;
+  const chainAnim = chainPerf ? (rivalId === 'gobbo' ? (chainPerf.posture === 'strong' ? 'hood-smile' : 'hood-low') : RIVALS[index]?.visual?.[chainPerf.posture === 'strong' ? 'strong' : 'weak']) : null;
+  const tellAnim = dealt?.anim ? `tell-${dealt.anim}` : chainAnim ? `tell-${chainAnim}` : '';
   const attentive = state.draftBid && !data?.lot?.settled && data?.practice ? 'is-attentive' : '';
   return `
     <figure class="opponent opponent-${index} ${seat.hasBid ? 'is-sealed' : ''} ${seat.isWinner ? 'is-winner' : ''} ${isLoser ? 'is-loser' : ''} ${isSpeaking ? 'is-speaking' : ''} ${introduce ? 'is-introduced' : ''} ${tellAnim} ${attentive}">
@@ -1129,11 +1214,18 @@ function renderLedgerLots() {
   if (!state.candidates.length) {
     return `<p class="ledger-hint">Reading lot commitments…</p>`;
   }
+  const nowSec = Math.floor(Date.now() / 1000);
+  const visible = state.candidates.filter((candidate) =>
+    candidate.meta.directed
+    || candidate.userSeat >= 0
+    || (!candidate.lot.settled && Number(candidate.lot.closeTime || 0) > nowSec));
+  const shown = visible.length ? visible : state.candidates.slice(-5);
   return `
     <div class="ledger-lots" role="group" aria-label="Demo lots">
-      ${state.candidates.map((candidate) => {
+      ${shown.map((candidate) => {
         const selected = candidate.meta.lotId === state.lotData?.meta.lotId;
-        const status = candidate.lot.settled ? 'settled' : candidate.openSeatAvailable || candidate.userSeat >= 0 ? 'open' : 'full';
+        const expired = Number(candidate.lot.closeTime || 0) <= nowSec && !candidate.lot.settled;
+        const status = candidate.lot.settled ? 'settled' : expired ? 'closed' : candidate.openSeatAvailable || candidate.userSeat >= 0 ? 'open' : 'full';
         return `<button class="ledger-lot ${selected ? 'selected' : ''}" data-action="select-lot" data-lot-id="${candidate.meta.lotId}">
           <span>${lotNumeral(candidate.meta.lotId)}</span><em>${status}</em>
         </button>`;
@@ -1669,7 +1761,7 @@ async function refreshLots(preferredLotId = state.selectedLotId) {
 
     const preferred = preferredLotId != null ? candidates.find((candidate) => candidate.meta.lotId === Number(preferredLotId)) : null;
     const resumable = candidates.find((candidate) => candidate.userSeat >= 0 && !candidate.lot.settled);
-    const joinable = candidates.find((candidate) => !candidate.lot.settled && (candidate.openSeatAvailable || candidate.userSeat >= 0));
+    const joinable = candidates.find((candidate) => !candidate.lot.settled && candidate.canBid);
     const settled = candidates.find((candidate) => candidate.lot.settled);
     const selected = preferred || resumable || joinable || settled || candidates[0];
 
@@ -1826,11 +1918,10 @@ async function decryptResults() {
     state.phase = 'ready';
     addLog(`verdict revealed · seat ${winnerIndex + 1} pays ${secondPrice}d`);
     render();
-    await playOpeningRitual({
-      practice: false,
+    await playPerfectOpeningInteractive({
+      seats: [0, 1, 2, 3].map((seat) => ({ name: data.seats[seat]?.toLowerCase() === state.account?.toLowerCase() ? 'You' : CHARACTERS[seat]?.name || `Seat ${seat + 1}` })),
       winnerIndex,
       secondPrice,
-      names: [0, 1, 2, 3].map((seat) => (data.seats[seat]?.toLowerCase() === state.account?.toLowerCase() ? 'You' : CHARACTERS[seat]?.name || `Seat ${seat + 1}`)),
     });
     const reaction = perfectSealReaction(state.reveal);
     if (reaction) speakReactionsOnce(`chain-${data.meta.lotId}-${winnerIndex}`, [reaction]);
@@ -2156,7 +2247,7 @@ function commitPracticeReveal(data, winnerIndex, secondPrice) {
   render();
 }
 
-window.__vickrey = { state, ensureFhevm, render, startPractice, nextPracticeLot, sealPracticeBid, closePracticeLot, openPracticeEnvelopes, audioDebug, rituals: { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual } };
+window.__vickrey = { state, ensureFhevm, render, startPractice, nextPracticeLot, sealPracticeBid, closePracticeLot, openPracticeEnvelopes, audioDebug, rituals: { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual, playPerfectOpeningInteractive } };
 
 app.addEventListener('input', (event) => {
   if (event.target.id === 'knife-input') {

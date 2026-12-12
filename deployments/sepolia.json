@@ -233,8 +233,283 @@
             "blockNumber": 12308622
           }
         ]
+      },
+      {
+        "lotId": 5,
+        "title": "The Cartographer’s Pearl Astrolabe",
+        "estimate": 64,
+        "note": "Complete, perhaps too complete. One silver ring is newer than its brothers.",
+        "prestige": true,
+        "commitment": "0xe2615c6430d2b96efc5e69be2ca4a61d6f634e21491f9f68ebdd3f3fb1e401bf",
+        "closeTime": 1799706852,
+        "openSeatIndex": 3,
+        "seats": [
+          "0x70B32317C1FB1c828a9a7BfA9452BC82f68C21e7",
+          "0xC8b6e5eEcC12D8861d7D8D5431B698D9c700f586",
+          "0x845234B37DEC655588c295401417Ce1C6b30d9c1",
+          "0x0000000000000000000000000000000000000000"
+        ],
+        "createdTx": "0x53ccb86a26f8bdcd2b11b00a63f68d8e49801a276aee01770fc427bf41c97b0e",
+        "createdBlock": 12325117,
+        "seededBidCount": 3,
+        "houseBidCiphers": [
+          {
+            "seat": 0,
+            "bidder": "0x70B32317C1FB1c828a9a7BfA9452BC82f68C21e7",
+            "cipher": "0x5fbe5757b4a3e4fdd10ef34ee67ab9db6a4014bc88000000000000aa36a70400",
+            "txHash": "0x04ebdde6aa55ec4cc96ffa8339c9a2c8f0949d3a3a780f10c50de1cb5391bcd9",
+            "blockNumber": 12325118
+          },
+          {
+            "seat": 1,
+            "bidder": "0xC8b6e5eEcC12D8861d7D8D5431B698D9c700f586",
+            "cipher": "0x1f1339104994f9c699fd3c639478dd5c7457e13371000000000000aa36a70400",
+            "txHash": "0x3f3f7240c532e1b6281f8d7b6662692226aafb1f0e787b41f37489133a7cf1f0",
+            "blockNumber": 12325119
+          },
+          {
+            "seat": 2,
+            "bidder": "0x845234B37DEC655588c295401417Ce1C6b30d9c1",
+            "cipher": "0xb8dd56cd43992efc39ef4da5c01ca0fc9c70586256000000000000aa36a70400",
+            "txHash": "0x43ae25060f8158bd256f4d240962e66ff118e6fa2be314920eb02dc46c215888",
+            "blockNumber": 12325120
+          }
+        ],
+        "performance": {
+          "count": {
+            "posture": "strong"
+          },
+          "donna": {
+            "posture": "weak",
+            "prestigeHungry": false
+          },
+          "gobbo": {
+            "posture": "strong"
+          }
+        },
+        "directed": true
+      },
+      {
+        "lotId": 6,
+        "title": "Seventeen Letters of a Cardinal",
+        "estimate": 52,
+        "note": "The wax is unbroken. The numbering is not.",
+        "prestige": false,
+        "commitment": "0x4762b94ba5426233608617fa9b91e74f3534dc13aa5c6c4e0b12f1fdc378dea0",
+        "closeTime": 1799706900,
+        "openSeatIndex": 3,
+        "seats": [
+          "0x70B32317C1FB1c828a9a7BfA9452BC82f68C21e7",
+          "0xC8b6e5eEcC12D8861d7D8D5431B698D9c700f586",
+          "0x845234B37DEC655588c295401417Ce1C6b30d9c1",
+          "0x0000000000000000000000000000000000000000"
+        ],
+        "createdTx": "0x79cbde07648e7bb2e27a8eefecadb55e2e18dfb9e742ee0bc1ce029eb309ebde",
+        "createdBlock": 12325121,
+        "seededBidCount": 3,
+        "houseBidCiphers": [
+          {
+            "seat": 0,
+            "bidder": "0x70B32317C1FB1c828a9a7BfA9452BC82f68C21e7",
+            "cipher": "0xf91899d4401f34ca7e1a2023dfeb2ab5e8836cb6cf000000000000aa36a70400",
+            "txHash": "0x4e2c87e37b9e8e87b6314c16ad7d8d46454c83baadcfc0bcf2d11d43c97eb9e4",
+            "blockNumber": 12325122
+          },
+          {
+            "seat": 1,
+            "bidder": "0xC8b6e5eEcC12D8861d7D8D5431B698D9c700f586",
+            "cipher": "0xf199e20ecd1046fb5f9576b3d3d0ac8f71fd99f966000000000000aa36a70400",
+            "txHash": "0x8b37b0b4b905ad2460e6db27982f6e52396ee441bed236420fee68dd0193344b",
+            "blockNumber": 12325124
+          },
+          {
+            "seat": 2,
+            "bidder": "0x845234B37DEC655588c295401417Ce1C6b30d9c1",
+            "cipher": "0xb76e1104825c9c764d1e7d98b6a7a700144a4865c2000000000000aa36a70400",
+            "txHash": "0x690e7ca7722eef77ce008752b4b58d7fa9727246e0729a88dbecf3d13707896c",
+            "blockNumber": 12325125
+          }
+        ],
+        "performance": {
+          "count": {
+            "posture": "weak"
+          },
+          "donna": {
+            "posture": "strong",
+            "prestigeHungry": false
+          },
+          "gobbo": {
+            "posture": "strong"
+          }
+        },
+        "directed": true
+      },
+      {
+        "lotId": 7,
+        "title": "A Mourning Fan of Black Lace",
+        "estimate": 43,
+        "note": "Vanity survived the mourning. So did a hidden monogram.",
+        "prestige": false,
+        "commitment": "0xa21979c802c168bcf4e0c6ce50a8c45663b6a36dec0098e41e5138351b175da0",
+        "closeTime": 1799706960,
+        "openSeatIndex": 3,
+        "seats": [
+          "0x70B32317C1FB1c828a9a7BfA9452BC82f68C21e7",
+          "0xC8b6e5eEcC12D8861d7D8D5431B698D9c700f586",
+          "0x845234B37DEC655588c295401417Ce1C6b30d9c1",
+          "0x0000000000000000000000000000000000000000"
+        ],
+        "createdTx": "0x4236181ec5cdb37dd68e37a5ce6ba855735434db024209e63a9edbafb1dde050",
+        "createdBlock": 12325126,
+        "seededBidCount": 3,
+        "houseBidCiphers": [
+          {
+            "seat": 0,
+            "bidder": "0x70B32317C1FB1c828a9a7BfA9452BC82f68C21e7",
+            "cipher": "0xdaaa9eacd0efb99204684030198d9791d30e301555000000000000aa36a70400",
+            "txHash": "0xebe2f744dcfe310f7f0fe91597e09f6ec72a0aef1f262ba52ff3415e35e91775",
+            "blockNumber": 12325128
+          },
+          {
+            "seat": 1,
+            "bidder": "0xC8b6e5eEcC12D8861d7D8D5431B698D9c700f586",
+            "cipher": "0x22881b2d835ac0c4c3762eff3bb4675db7c4196270000000000000aa36a70400",
+            "txHash": "0x318ab0de6a418ab3a36046245024aab8412283f051afb3689c69b5159d41184e",
+            "blockNumber": 12325129
+          },
+          {
+            "seat": 2,
+            "bidder": "0x845234B37DEC655588c295401417Ce1C6b30d9c1",
+            "cipher": "0x830574183951a060a1643afc2b5941c4d5130160a4000000000000aa36a70400",
+            "txHash": "0x638790f0875bee8040963444611a76a36ccf750bc90fc73fcb97047c220fd475",
+            "blockNumber": 12325131
+          }
+        ],
+        "performance": {
+          "count": {
+            "posture": "weak"
+          },
+          "donna": {
+            "posture": "weak",
+            "prestigeHungry": false
+          },
+          "gobbo": {
+            "posture": "weak"
+          }
+        },
+        "directed": true
+      },
+      {
+        "lotId": 8,
+        "title": "The Lion’s Milk-Venetian Clock",
+        "estimate": 71,
+        "note": "It strikes thirteen when the lagoon fog is thick.",
+        "prestige": true,
+        "commitment": "0x5b1fb223925b9550ea92515288f6c02eb379426697da46943448adb48e945e6a",
+        "closeTime": 1799707044,
+        "openSeatIndex": 3,
+        "seats": [
+          "0x70B32317C1FB1c828a9a7BfA9452BC82f68C21e7",
+          "0xC8b6e5eEcC12D8861d7D8D5431B698D9c700f586",
+          "0x845234B37DEC655588c295401417Ce1C6b30d9c1",
+          "0x0000000000000000000000000000000000000000"
+        ],
+        "createdTx": "0x71d7a0725d427c8d0f8b360bae0caba25bbdbfa4ad162c21844cc93761650497",
+        "createdBlock": 12325133,
+        "seededBidCount": 3,
+        "houseBidCiphers": [
+          {
+            "seat": 0,
+            "bidder": "0x70B32317C1FB1c828a9a7BfA9452BC82f68C21e7",
+            "cipher": "0x713d34db12f435df030983be0e5145f13c214466ae000000000000aa36a70400",
+            "txHash": "0x1a7b0d03728945e5fba8bf6abe1046d6cebf85a8643ea87082ccef9da2a332ac",
+            "blockNumber": 12325134
+          },
+          {
+            "seat": 1,
+            "bidder": "0xC8b6e5eEcC12D8861d7D8D5431B698D9c700f586",
+            "cipher": "0xc9839bfc581014d0886efdf6a324d942f2da6ee490000000000000aa36a70400",
+            "txHash": "0x1b596257de27de57ad20563c5376f280e1c8fc9c28d1f07227ed57436ed982a6",
+            "blockNumber": 12325135
+          },
+          {
+            "seat": 2,
+            "bidder": "0x845234B37DEC655588c295401417Ce1C6b30d9c1",
+            "cipher": "0x879552424a23cc8d1f29f7a4fbcf2ff9262f861bfa000000000000aa36a70400",
+            "txHash": "0x8839105e2e080bf6a6a05759c9e5bfcabd19fb89431e4b9dbf19a3f237a2a7a5",
+            "blockNumber": 12325136
+          }
+        ],
+        "performance": {
+          "count": {
+            "posture": "strong"
+          },
+          "donna": {
+            "posture": "weak",
+            "prestigeHungry": false
+          },
+          "gobbo": {
+            "posture": "strong"
+          }
+        },
+        "directed": true
+      },
+      {
+        "lotId": 9,
+        "title": "A Reliquary Without a Saint",
+        "estimate": 38,
+        "note": "Empty reliquaries are common. Empty ones this heavy are not.",
+        "prestige": false,
+        "commitment": "0xee8ef1b69600c82e6b2fb7776c1c399a25cfa55bfcbde2a7f19e456becc9fd8b",
+        "closeTime": 1799707104,
+        "openSeatIndex": 3,
+        "seats": [
+          "0x70B32317C1FB1c828a9a7BfA9452BC82f68C21e7",
+          "0xC8b6e5eEcC12D8861d7D8D5431B698D9c700f586",
+          "0x845234B37DEC655588c295401417Ce1C6b30d9c1",
+          "0x0000000000000000000000000000000000000000"
+        ],
+        "createdTx": "0xdbb0474981c2b86f24ff69e91753fa603eaa44f4642583b0fea17c45c859bf18",
+        "createdBlock": 12325137,
+        "seededBidCount": 3,
+        "houseBidCiphers": [
+          {
+            "seat": 0,
+            "bidder": "0x70B32317C1FB1c828a9a7BfA9452BC82f68C21e7",
+            "cipher": "0x47dcc8c657aa1ddcf891935a9bf6003845f5e8bb12000000000000aa36a70400",
+            "txHash": "0xb53d9917af35db7a9f49cf2b194c8adb18378cb58b9e778cc39f0aa86e41ded6",
+            "blockNumber": 12325138
+          },
+          {
+            "seat": 1,
+            "bidder": "0xC8b6e5eEcC12D8861d7D8D5431B698D9c700f586",
+            "cipher": "0x5f484c84e1cda320377dc640749664c487d9cf265d000000000000aa36a70400",
+            "txHash": "0xbf8c5d9f27898a356f8be3ec2eacc3e2d4203f6bba50db10876101b5f9769e5e",
+            "blockNumber": 12325139
+          },
+          {
+            "seat": 2,
+            "bidder": "0x845234B37DEC655588c295401417Ce1C6b30d9c1",
+            "cipher": "0x9532413b35a07fe43bad9d64a53b67f545648bfe73000000000000aa36a70400",
+            "txHash": "0x56f90b2dfa43344cf9f9655a68cea2aa063b0be2956646eb612ddc639a2e1a31",
+            "blockNumber": 12325140
+          }
+        ],
+        "performance": {
+          "count": {
+            "posture": "strong"
+          },
+          "donna": {
+            "posture": "weak",
+            "prestigeHungry": false
+          },
+          "gobbo": {
+            "posture": "weak"
+          }
+        },
+        "directed": true
       }
     ],
-    "updatedAt": "2026-12-10T11:18:49.839Z"
+    "updatedAt": "2026-12-12T22:39:13.152Z"
   }
 }

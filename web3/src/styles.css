@@ -4901,3 +4901,76 @@ input {
     animation: none;
   }
 }
+
+/* --- the perfect refusal: the seal that arithmetic protects --- */
+.opening-envelope.perfect.is-awaiting {
+  cursor: pointer;
+}
+.opening-envelope.perfect.is-awaiting:hover .ritual-envelope {
+  transform: translateY(-0.5rem) scale(1.03);
+  filter: brightness(1.1);
+}
+@keyframes perfect-refusal {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20%      { transform: translateX(-0.4rem) rotate(-1.2deg); }
+  45%      { transform: translateX(0.35rem) rotate(0.9deg); }
+  70%      { transform: translateX(-0.15rem) rotate(-0.4deg); }
+}
+.opening-envelope.is-refusing .ritual-envelope {
+  animation: perfect-refusal 0.55s ease-in-out;
+  filter: brightness(0.82) saturate(0.8);
+}
+.opening-envelope.is-refusing .wax-seal {
+  filter: brightness(0.7);
+}
+.opening-refusal {
+  position: absolute;
+  bottom: 12vh;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  color: rgba(234, 219, 184, 0.0);
+  transition: color 0.5s ease;
+  text-align: center;
+  max-width: 32rem;
+  pointer-events: none;
+}
+.opening-refusal.is-showing {
+  color: rgba(234, 219, 184, 0.85);
+}
+.verdict-inference {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: #4a3626;
+  margin: 0.3rem 0 0.2rem;
+}
+
+/* --- chain posture tells: gobbo at the perfect table --- */
+@keyframes hood-smile {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(0.15rem) rotate(0.8deg); }
+}
+.tell-hood-smile .mask-frame {
+  animation: hood-smile 4.2s ease-in-out infinite;
+  filter: brightness(1.06) saturate(1.1);
+}
+@keyframes hood-low {
+  0%, 100% { transform: translateY(0); filter: brightness(0.92); }
+  50%      { transform: translateY(0.2rem); filter: brightness(0.85); }
+}
+.tell-hood-low .mask-frame {
+  animation: hood-low 5s ease-in-out infinite;
+}
+.tell-sealed {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: #6b5238;
+  margin: 0.4rem 0 0;
+  border-top: 1px solid rgba(74, 54, 38, 0.25);
+  padding-top: 0.4rem;
+}

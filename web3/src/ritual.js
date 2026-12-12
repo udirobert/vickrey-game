@@ -338,3 +338,113 @@ export async function playOpeningRitualInteractive({ seats, winnerIndex, secondP
   await wait(120);
   overlay.classList.add('is-live');
 }
+
+/**
+ * The Perfect Seal opening — interactive inversion of paper. Every envelope
+ * invites your hand, but only the winner's wax may break. Choose a loser and
+ * the seal refuses: a dull resistance, no crack, no number. The player does
+ * not hear that losing bids are undecryptable — they try, themselves, and
+ * fail. The mathematics is the bouncer.
+ * seats: [{ name }]. loserAttempts counted for flavor; resolves after the price.
+ */
+export async function playPerfectOpeningInteractive({ seats, winnerIndex, secondPrice, onPriced }) {
+  if (reducedMotion()) {
+    if (onPriced) onPriced();
+    await wait(280);
+    return;
+  }
+  const overlay = makeOverlay('ritual-opening is-perfect is-interactive');
+  overlay.innerHTML = `
+    <div class="opening-row">
+      ${seats.map((seat, index) => `
+        <div class="opening-envelope perfect is-awaiting" data-seat="${index}" role="button" tabindex="0" aria-label="Try ${seat.name}'s seal">
+          <div class="ritual-envelope is-cipher">
+            <span class="envelope-flap" aria-hidden="true"></span>
+            <span class="cipher-strip" aria-hidden="true"><span>························</span></span>
+            <span class="wax-seal is-waxed" aria-hidden="true"><i>V</i></span>
+          </div>
+          <span class="opening-name">${seat.name}</span>
+          <span class="opening-hint">try the seal</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="opening-price" aria-hidden="true"><span>the price</span><strong>${secondPrice}d</strong></div>
+    <div class="ritual-caption">only one seal in this room can open — find it, if you like</div>
+    <div class="opening-refusal" aria-live="polite"></div>
+  `;
+
+  let winnerOpened = false;
+  let finished = false;
+  const loserLines = [
+    'the wax does not yield. it is not wax — it is arithmetic.',
+    'nothing. the number inside is not hidden. it is uncomputable.',
+    'the seal holds. there is no clerk for this envelope, anywhere.',
+  ];
+  let refusalIdx = 0;
+
+  const refuse = async (env) => {
+    if (env.classList.contains('is-refusing')) return;
+    env.classList.add('is-refusing');
+    playSfx('wax-press', { volume: 0.5, rate: 0.72 });
+    const note = overlay.querySelector('.opening-refusal');
+    if (note) {
+      note.textContent = loserLines[refusalIdx % loserLines.length];
+      refusalIdx += 1;
+      note.classList.add('is-showing');
+    }
+    await wait(650);
+    env.classList.remove('is-refusing');
+  };
+
+  const finish = async () => {
+    if (finished) return;
+    finished = true;
+    await wait(650);
+    overlay.classList.add('is-priced');
+    const winnerEnv = overlay.querySelector(`[data-seat="${winnerIndex}"]`);
+    if (winnerEnv) winnerEnv.classList.add('is-champion');
+    if (onPriced) onPriced();
+    await wait(1700);
+    overlay.classList.add('is-gone');
+    await wait(360);
+    overlay.remove();
+  };
+
+  const trySeat = async (index) => {
+    if (finished) return;
+    const env = overlay.querySelector(`[data-seat="${index}"]`);
+    if (!env) return;
+    if (index !== winnerIndex) {
+      refuse(env);
+      return;
+    }
+    if (winnerOpened) return;
+    winnerOpened = true;
+    env.classList.remove('is-awaiting');
+    env.classList.add('is-cracked');
+    playSfx('wax-crack', { volume: 2.0 });
+    await wait(420);
+    const reveal = document.createElement('span');
+    reveal.className = 'opening-bid';
+    reveal.textContent = seats[index].name;
+    env.appendChild(reveal);
+    requestAnimationFrame(() => reveal.classList.add('is-up'));
+    env.classList.add('is-opened');
+    finish();
+  };
+
+  overlay.addEventListener('click', (event) => {
+    const envEl = event.target.closest('.opening-envelope');
+    if (envEl) trySeat(Number(envEl.dataset.seat));
+  });
+  overlay.addEventListener('keydown', (event) => {
+    const envEl = event.target.closest('.opening-envelope');
+    if (envEl && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      trySeat(Number(envEl.dataset.seat));
+    }
+  });
+
+  await wait(120);
+  overlay.classList.add('is-live');
+}
