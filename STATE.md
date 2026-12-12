@@ -4,6 +4,26 @@
 > **Zama Season 5:** additive sealed-bid auction evaluation and go/no-go
 > plan live in [`ZAMA-SEASON-5.md`](./ZAMA-SEASON-5.md).
 
+## 2026-12-12 — AUDIO + FAVICON/OG/METADATA DEPLOYED GREEN
+
+Room audio (ElevenLabs, pre-generated static assets — no keys in frontend, no runtime API):
+
+- **Cast voices**: George=Veridio (measured storyteller), Sarah=Donna (mature confident), Callum=Gobbo (husky trickster). 16 reaction lines voicing exactly the verdict text that already existed — voice owns the personality moment while the text stays in the details drawer.
+- **Foley**: wax-crack (the payoff, plays per cracked seal, winner loudest), wax-press at signing, paper-fold, envelope-flutter.
+- **Music**: 90s generated baroque bed (harpsichord + cello drone), loop-folded (end crossfaded over start) for seamless repetition.
+- **Engine** `web3/src/audio.js`: one master chain (glue comp + limiter ceiling), music/voice/sfx buses, voice ducks music ~-6dB with 0.12s lead, gesture-honest unlock (no autoplay violation — starts on practice entry or wallet connect), mute toggle in the header persisted to localStorage.
+- **Mastering** per opengame-audio discipline: loudness per family (voice -19.5 LUFS, sfx -21, music -28), silence-trimmed voice, post-encode re-measure, zero rejects of 21 files. Spec-hash manifest means regeneration skips existing takes (buy once).
+- Verified end-to-end in sandbox: buffer names prove paper-fold/wax-press/flutter played during seal ritual, wax-crack at opening, voice sequence (donna-glory + veridio-invoice) fired on the overpay verdict, mute round-trips, music playing throughout, zero page errors. Production smoke on live URL: entry unlocks, ambient playing.
+- API key created in ego browser on the user's Creator account (the shell-env key belonged to a different exhausted account); scoped TTS+SFX+Music Generation; saved locally only, never in repo. Owner listening veto pending — recasting is one regeneration away.
+
+Presentation layer:
+
+- **Favicon**: hand-authored wax-seal V as SVG + PNG rasterizations (16/32/180/512) rendered via headless Chromium.
+- **OG image** 1200×630: real game capture (dock chrome hidden for pure atmosphere) + Cormorant brand overlay, wax seal mark; og:/twitter: meta tags in index.html.
+- `window.__vickrey` ungated from import.meta.env.DEV so verification works against production builds.
+
+Deployed version `2f392f8f-b6b0-4cb6-a9f4-8d58ef254bfe`. 32 new assets. Regression: walkthrough zero page errors both viewports, reduced-motion ~800ms.
+
 ## 2026-12-12 — P4 CRITIQUE BATCH + ZAMA DISCLAIMER DEPLOYED GREEN
 
 Second playtest-critique round, all items fixed and live in bundle `index-CTYDdwKV.js`, version `081959c6-a2ff-469f-88f1-fc019c38e7cc`:

@@ -9,6 +9,8 @@
 
 const GLYPHS = 'ΞΨΩΦΔΛΣ∴◆◇╳⌁⊹×+';
 
+import { playSfx } from './audio.js';
+
 function reducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
@@ -75,8 +77,10 @@ export async function playPaperSealRitual(amount) {
   overlay.classList.add('is-live'); // paper rises
   await pause(560);
   overlay.classList.add('is-folded'); // paper collapses into the envelope
+  playSfx('paper-fold', { volume: 0.8 });
   await pause(480);
   overlay.classList.add('is-waxed'); // the stamp drops
+  playSfx('wax-press', { volume: 1.0 });
   await pause(560);
   if (target) {
     const env = overlay.querySelector('.ritual-envelope');
@@ -87,6 +91,7 @@ export async function playPaperSealRitual(amount) {
     env.style.setProperty('--fly-y', `${target.y - cy}px`);
   }
   overlay.classList.add('is-flown'); // travel to the player's seat, fade
+  playSfx('envelope-flutter', { volume: 0.7 });
   await pause(700);
   overlay.remove();
 }
@@ -125,6 +130,7 @@ export function startCipherRitual(amount) {
       await scrambleDone;
       bidEl.textContent = randomGlyphs(4);
       overlay.classList.add('is-folded');
+      playSfx('paper-fold', { volume: 0.55 });
       await wait(520);
       overlay.classList.add('is-gone');
       await wait(360);
@@ -155,6 +161,7 @@ export function startWaxRitual() {
   return {
     signed: () => {
       overlay.classList.add('is-waxed');
+      playSfx('wax-press', { volume: 1.0 });
     },
     confirmed: async () => {
       const target = seatTarget();
@@ -164,6 +171,7 @@ export function startWaxRitual() {
         env.style.setProperty('--fly-y', `${target.y - (r.top + r.height / 2)}px`);
       }
       overlay.classList.add('is-flown');
+      playSfx('envelope-flutter', { volume: 0.7 });
       await wait(720);
       overlay.remove();
     },
@@ -220,6 +228,7 @@ export async function playOpeningRitual({ practice, bids, winnerIndex, secondPri
     const env = overlay.querySelector(`[data-seat="${seat}"]`);
     if (!env) continue;
     env.classList.add('is-cracked');
+    playSfx('wax-crack', { volume: seat === winnerIndex ? 2.0 : 0.9 });
     await pause(practice ? 200 : 520);
     const amount = practice ? bids?.[seat] : null;
     const reveal = document.createElement('span');

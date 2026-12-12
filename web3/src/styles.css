@@ -226,6 +226,32 @@ input {
   letter-spacing: 0.04em;
 }
 
+.mute-toggle {
+  width: 2rem;
+  height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(214, 178, 118, 0.34);
+  background: rgba(24, 12, 9, 0.72);
+  color: rgba(232, 201, 150, 0.9);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+.mute-toggle:hover {
+  border-color: rgba(232, 201, 150, 0.75);
+  color: #f2ddb2;
+  transform: translateY(-1px);
+}
+.mute-toggle[aria-pressed="true"] {
+  color: rgba(232, 201, 150, 0.42);
+  border-color: rgba(214, 178, 118, 0.18);
+}
+
 .chain-pill {
   gap: 0.4rem;
   padding: 0.38rem 0.58rem;

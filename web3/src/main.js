@@ -11,6 +11,7 @@ import fanArtUrl from '../../art/lots/fan.webp';
 import reliquaryArtUrl from '../../art/lots/reliquary.webp';
 import clockArtUrl from '../../art/lots/clock.webp';
 import { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual } from './ritual.js';
+import { unlockAudio, startAmbient, playVoiceSequence, clipsForReactions, toggleMuted, isMuted, audioDebug } from './audio.js';
 
 const CONTRACT_ADDRESS = deployment.contract.address;
 const EXPLORER = deployment.network.explorer;
@@ -705,6 +706,7 @@ function render() {
         </a>
         <div class="rule-placard" role="note" aria-label="Auction rule">${ruleText}</div>
         <div class="network-strip">
+          <button class="mute-toggle" data-action="toggle-mute" aria-label="${isMuted() ? 'Unmute room audio' : 'Mute room audio'}" aria-pressed="${isMuted()}" title="${isMuted() ? 'Unmute' : 'Mute'}">${isMuted() ? '◌' : '♪'}</button>
           <span class="chain-pill"><span class="live-dot ${connected ? 'on' : ''}"></span>${chainLabel}</span>
           ${practiceMode ? '' : `<button class="contract-seal" data-action="copy-contract" title="Copy contract address">
             ${shortAddress(CONTRACT_ADDRESS)}
@@ -1409,6 +1411,8 @@ async function connectWallet() {
     state.account = await state.signer.getAddress();
     state.contract = new Contract(CONTRACT_ADDRESS, ABI, state.signer);
     addLog(`wallet seated ${shortAddress(state.account)}`);
+    unlockAudio();
+    startAmbient();
     await refreshLots();
   } catch (error) {
     state.phase = 'disconnected';
@@ -1602,6 +1606,8 @@ async function decryptResults() {
       secondPrice,
       names: [0, 1, 2, 3].map((seat) => (data.seats[seat]?.toLowerCase() === state.account?.toLowerCase() ? 'You' : CHARACTERS[seat]?.name || `Seat ${seat + 1}`)),
     });
+    const reaction = perfectSealReaction(state.reveal);
+    if (reaction) speakReactionsOnce(`chain-${data.meta.lotId}-${winnerIndex}`, [reaction]);
   } catch (error) {
     state.phase = 'ready';
     state.error = friendlyError(error);
@@ -1663,6 +1669,8 @@ function startPractice() {
   state.phase = 'practice';
   state.error = null;
   addLog('practice evening opened locally — three commissions, paper seals, no chain');
+  unlockAudio();
+  startAmbient();
   render();
 }
 
@@ -1743,6 +1751,18 @@ async function openPracticeEnvelopes() {
     onPriced: commitReveal,
   });
   commitReveal();
+  speakReactionsOnce(`practice-${data.meta.lotId}`, practiceReactions(data, state.reveal));
+}
+
+// voice is the personality channel: reaction lines sound once per reveal,
+// in speaker order, even though their text lives inside the details drawer.
+const spokenReveals = new Set();
+function speakReactionsOnce(key, reactions) {
+  if (!reactions?.length || spokenReveals.has(key)) return;
+  const clips = clipsForReactions(reactions);
+  if (!clips.length) return;
+  spokenReveals.add(key);
+  setTimeout(() => playVoiceSequence(clips), 700);
 }
 
 function commitPracticeReveal(data, winnerIndex, secondPrice) {
@@ -1774,9 +1794,7 @@ function commitPracticeReveal(data, winnerIndex, secondPrice) {
   render();
 }
 
-if (import.meta.env.DEV) {
-  window.__vickrey = { state, ensureFhevm, render, startPractice, nextPracticeLot, sealPracticeBid, closePracticeLot, openPracticeEnvelopes };
-}
+window.__vickrey = { state, ensureFhevm, render, startPractice, nextPracticeLot, sealPracticeBid, closePracticeLot, openPracticeEnvelopes, audioDebug };
 
 app.addEventListener('input', (event) => {
   if (event.target.matches('[data-bid-input]')) {
@@ -1793,6 +1811,12 @@ app.addEventListener('click', async (event) => {
   if (!control) return;
   const action = control.dataset.action;
 
+  if (action === 'toggle-mute') {
+    unlockAudio();
+    toggleMuted();
+    render();
+    return;
+  }
   if (action === 'connect') await connectWallet();
   if (action === 'start-practice') startPractice();
   if (action === 'leave-practice') leavePractice();
