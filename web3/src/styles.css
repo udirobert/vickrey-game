@@ -1,0 +1,4134 @@
+:root {
+  color-scheme: dark;
+  --ink: #080302;
+  --candle: #f2c46d;
+  --gold: #d7ad52;
+  --old-gold: #8d682b;
+  --paper: #eadbb8;
+  --paper-dim: #bfae8a;
+  --paper-ink: #29180f;
+  --crimson: #9c2437;
+  --crimson-deep: #3a0b13;
+  --oxblood: #1c0709;
+  --baize: #173f37;
+  --baize-deep: #071d19;
+  --zama: #ffd209;
+  --teal: #79c6b2;
+  --shadow: rgba(0, 0, 0, 0.68);
+  --serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+}
+
+html {
+  background: var(--ink);
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  color: var(--paper);
+  background: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+input {
+  color: inherit;
+}
+
+::selection {
+  color: #120706;
+  background: var(--zama);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--zama);
+  outline-offset: 4px;
+}
+
+/* ---------- fixed stage ---------- */
+.seal-stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #050202;
+}
+
+.backdrop {
+  position: fixed;
+  inset: -1.2%;
+  z-index: -5;
+  width: 102.4%;
+  height: 102.4%;
+  object-fit: cover;
+  object-position: center 52%;
+  filter: saturate(0.96) contrast(1.04) brightness(0.86);
+  transform: scale(1.015);
+}
+
+.stage-shade {
+  position: fixed;
+  inset: 0;
+  z-index: -4;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.58), transparent 18%, transparent 70%, rgba(0, 0, 0, 0.72)),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.62), transparent 22%, transparent 72%, rgba(0, 0, 0, 0.68)),
+    radial-gradient(ellipse at 50% 52%, transparent 0%, rgba(0, 0, 0, 0.12) 52%, rgba(0, 0, 0, 0.68) 100%);
+}
+
+.candle-haze {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  opacity: 0.48;
+  background:
+    radial-gradient(circle at 13% 28%, rgba(242, 196, 109, 0.16), transparent 16rem),
+    radial-gradient(circle at 87% 27%, rgba(242, 196, 109, 0.13), transparent 15rem),
+    radial-gradient(ellipse at 50% 54%, rgba(23, 63, 55, 0.16), transparent 30rem);
+  mix-blend-mode: screen;
+}
+
+/* ---------- top rail ---------- */
+.stage-topline {
+  position: fixed;
+  top: max(0.7rem, env(safe-area-inset-top));
+  left: max(1rem, env(safe-area-inset-left));
+  right: max(1rem, env(safe-area-inset-right));
+  z-index: 60;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  pointer-events: none;
+}
+
+.stage-topline > * {
+  pointer-events: auto;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.68rem;
+  color: var(--paper);
+  text-decoration: none;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}
+
+.brand-mark {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid rgba(215, 173, 82, 0.58);
+  border-radius: 47% 53% 50% 50% / 54% 47% 53% 46%;
+  color: var(--zama);
+  background:
+    radial-gradient(circle at 34% 27%, rgba(255, 255, 255, 0.12), transparent 30%),
+    linear-gradient(145deg, #58141b, #220609);
+  box-shadow: 0 0.35rem 1rem rgba(0, 0, 0, 0.55), inset 0 -0.3rem 0.55rem rgba(0, 0, 0, 0.38);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.brand strong,
+.brand small {
+  display: block;
+}
+
+.brand strong {
+  font-size: 0.79rem;
+  letter-spacing: 0.23em;
+}
+
+.brand small {
+  margin-top: -0.05rem;
+  color: var(--paper-dim);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rule-placard {
+  justify-self: center;
+  max-width: 42rem;
+  padding: 0.35rem 0.75rem 0.42rem;
+  border-top: 1px solid rgba(215, 173, 82, 0.42);
+  border-bottom: 1px solid rgba(215, 173, 82, 0.42);
+  color: rgba(234, 219, 184, 0.82);
+  background: linear-gradient(90deg, transparent, rgba(8, 3, 2, 0.5) 16%, rgba(8, 3, 2, 0.5) 84%, transparent);
+  font-family: var(--mono);
+  font-size: clamp(0.56rem, 0.85vw, 0.68rem);
+  letter-spacing: 0.13em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.network-strip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.48rem;
+}
+
+.chain-pill,
+.contract-seal {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  border: 1px solid rgba(234, 219, 184, 0.18);
+  color: rgba(234, 219, 184, 0.82);
+  background: rgba(8, 3, 2, 0.58);
+  box-shadow: 0 0.4rem 1rem rgba(0, 0, 0, 0.34);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.04em;
+}
+
+.chain-pill {
+  gap: 0.4rem;
+  padding: 0.38rem 0.58rem;
+  border-radius: 0.45rem 1rem 0.45rem 1rem;
+}
+
+.contract-seal {
+  max-width: 10rem;
+  padding: 0.38rem 0.55rem;
+  border-radius: 1rem 0.45rem 1rem 0.45rem;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contract-seal:hover {
+  color: var(--zama);
+  border-color: rgba(255, 210, 9, 0.42);
+}
+
+.live-dot {
+  width: 0.43rem;
+  height: 0.43rem;
+  border-radius: 50%;
+  background: #704440;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.live-dot.on {
+  background: var(--zama);
+  box-shadow: 0 0 0.65rem rgba(255, 210, 9, 0.72);
+}
+
+/* ---------- auction scene ---------- */
+.auction-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.opponent-row {
+  position: absolute;
+  top: clamp(4.6rem, 11.5vh, 7.2rem);
+  left: clamp(5rem, 10vw, 11rem);
+  right: clamp(22rem, 28vw, 31rem);
+  z-index: 12;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.opponent {
+  position: relative;
+  width: clamp(6.3rem, 11vw, 9.6rem);
+  margin: 0;
+  text-align: center;
+  filter: drop-shadow(0 1.2rem 1.3rem rgba(0, 0, 0, 0.58));
+}
+
+.opponent-1 {
+  transform: translateY(0.55rem) scale(1.05);
+}
+
+.mask-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 0.88;
+  border: 1px solid rgba(215, 173, 82, 0.26);
+  border-radius: 49% 51% 46% 54% / 58% 55% 45% 42%;
+  background: #090403;
+  box-shadow:
+    inset 0 -1.4rem 2.2rem rgba(0, 0, 0, 0.72),
+    0 0 0 0.32rem rgba(0, 0, 0, 0.16);
+}
+
+.mask-frame::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background:
+    radial-gradient(circle at 50% 28%, transparent 30%, rgba(0, 0, 0, 0.28) 76%),
+    linear-gradient(180deg, transparent 62%, rgba(0, 0, 0, 0.72));
+  pointer-events: none;
+}
+
+.mask-frame img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  object-position: center 22%;
+  filter: saturate(0.88) contrast(1.05) brightness(0.88);
+}
+
+.opponent figcaption {
+  position: relative;
+  z-index: 2;
+  width: 110%;
+  margin: -0.65rem -5% 0;
+  padding: 0.3rem 0.38rem 0.36rem;
+  color: var(--paper);
+  background:
+    linear-gradient(180deg, rgba(30, 12, 8, 0.86), rgba(10, 4, 3, 0.72));
+  border: 1px solid rgba(215, 173, 82, 0.22);
+  border-radius: 0.18rem 0.55rem 0.18rem 0.55rem;
+  box-shadow: 0 0.4rem 0.8rem rgba(0, 0, 0, 0.42);
+}
+
+.opponent strong,
+.opponent span {
+  display: block;
+}
+
+.opponent strong {
+  overflow: hidden;
+  font-size: clamp(0.76rem, 1.15vw, 0.98rem);
+  line-height: 0.95;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opponent span {
+  margin-top: 0.18rem;
+  overflow: hidden;
+  color: var(--paper-dim);
+  font-family: var(--mono);
+  font-size: clamp(0.48rem, 0.66vw, 0.58rem);
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opponent-action {
+  display: block;
+  margin-top: 0.2rem;
+  color: rgba(255, 210, 9, 0.86);
+  font-family: var(--serif);
+  font-size: clamp(0.52rem, 0.72vw, 0.64rem);
+  font-style: italic;
+  line-height: 1.04;
+}
+
+.opponent.is-introduced figcaption {
+  border-color: rgba(255, 210, 9, 0.28);
+  background:
+    linear-gradient(180deg, rgba(43, 17, 10, 0.9), rgba(10, 4, 3, 0.78));
+}
+
+.opponent.is-winner .mask-frame {
+  border-color: rgba(255, 210, 9, 0.78);
+  box-shadow: 0 0 1.4rem rgba(255, 210, 9, 0.22), inset 0 -1.4rem 2.2rem rgba(0, 0, 0, 0.72);
+}
+
+/* ---------- table and objects ---------- */
+.table-space {
+  position: absolute;
+  top: 43.5%;
+  left: 50%;
+  z-index: 10;
+  width: min(78vw, 61rem);
+  height: min(43vh, 25rem);
+  transform: translate(-50%, 0);
+  pointer-events: none;
+}
+
+.table-rim,
+.table-felt {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.table-rim {
+  inset: 10% 1% 5%;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(41, 19, 11, 0.16), rgba(12, 5, 3, 0.42) 72%),
+    linear-gradient(145deg, rgba(86, 45, 22, 0.42), rgba(10, 4, 3, 0.62));
+  box-shadow:
+    0 2.3rem 3.4rem rgba(0, 0, 0, 0.56),
+    inset 0 0.4rem 0.6rem rgba(242, 196, 109, 0.1),
+    inset 0 -1rem 1.8rem rgba(0, 0, 0, 0.56);
+  opacity: 0.74;
+}
+
+.table-felt {
+  inset: 15% 5% 11%;
+  background:
+    radial-gradient(ellipse at 48% 42%, rgba(50, 122, 101, 0.32), rgba(10, 42, 36, 0.38) 58%, rgba(3, 15, 13, 0.54) 100%),
+    repeating-linear-gradient(35deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 6px);
+  box-shadow:
+    inset 0 0 3rem rgba(0, 0, 0, 0.52),
+    inset 0 0.35rem 0.8rem rgba(255, 255, 255, 0.05);
+  opacity: 0.82;
+}
+
+.lot-tag {
+  position: absolute;
+  top: 39%;
+  left: 50%;
+  z-index: 12;
+  width: min(21rem, 34%);
+  padding: 0.58rem 0.78rem 0.65rem;
+  color: var(--paper-ink);
+  background:
+    linear-gradient(96deg, rgba(95, 65, 28, 0.12), transparent 22%, transparent 78%, rgba(95, 65, 28, 0.1)),
+    linear-gradient(180deg, #eadbb8, #cdbb92);
+  border: 1px solid rgba(68, 40, 18, 0.42);
+  border-radius: 0.16rem 0.52rem 0.2rem 0.45rem;
+  box-shadow: 0 0.75rem 1.2rem rgba(0, 0, 0, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  transform: translate(-50%, -50%) rotate(-1.4deg);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.lot-tag::before {
+  position: absolute;
+  top: -0.32rem;
+  left: 50%;
+  width: 0.62rem;
+  height: 0.62rem;
+  content: '';
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #d7ad52, #6b3b16 68%);
+  box-shadow: 0 0.12rem 0.25rem rgba(0, 0, 0, 0.45);
+  transform: translateX(-50%);
+}
+
+.lot-tag span,
+.lot-tag strong,
+.lot-tag em {
+  display: block;
+}
+
+.lot-tag span {
+  font-family: var(--mono);
+  font-size: clamp(0.48rem, 0.68vw, 0.58rem);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.lot-tag strong {
+  margin: 0.18rem 0;
+  overflow: hidden;
+  font-size: clamp(0.9rem, 1.35vw, 1.2rem);
+  line-height: 0.95;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lot-tag em {
+  overflow: hidden;
+  color: rgba(41, 24, 15, 0.74);
+  font-family: var(--mono);
+  font-size: clamp(0.48rem, 0.68vw, 0.58rem);
+  font-style: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.seat-place {
+  position: absolute;
+  z-index: 16;
+  width: clamp(6rem, 9.4vw, 8.8rem);
+  pointer-events: auto;
+  transform: translate(-50%, -50%) rotate(var(--rotate, 0deg));
+}
+
+.seat-0 { left: 16%; top: 30%; --rotate: -7deg; }
+.seat-1 { left: 50%; top: 17%; --rotate: 3deg; }
+.seat-2 { left: 84%; top: 30%; --rotate: 7deg; }
+.seat-3 { left: 50%; top: 78%; --rotate: -2deg; }
+
+.envelope-object {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 1.55;
+  border: 1px solid rgba(80, 45, 20, 0.5);
+  border-radius: 0.22rem 0.42rem 0.28rem 0.36rem;
+  background:
+    linear-gradient(112deg, rgba(255, 255, 255, 0.16), transparent 38%),
+    linear-gradient(180deg, #e8d9b7, #c7b37f 68%, #a98e5a);
+  box-shadow:
+    0 1.1rem 1.5rem rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 -0.75rem 1rem rgba(96, 55, 20, 0.2);
+  transform-origin: center;
+  transition: transform 240ms ease, filter 240ms ease;
+}
+
+.envelope-object:hover {
+  transform: translateY(-0.16rem);
+  filter: brightness(1.04);
+}
+
+.envelope-flap {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(255, 246, 216, 0.48), rgba(154, 112, 58, 0.18)),
+    linear-gradient(135deg, transparent 48%, rgba(78, 43, 17, 0.2) 50%, transparent 52%),
+    linear-gradient(225deg, transparent 48%, rgba(78, 43, 17, 0.2) 50%, transparent 52%);
+  clip-path: polygon(0 0, 100% 0, 50% 64%);
+}
+
+.cipher-strip {
+  position: absolute;
+  right: 6%;
+  bottom: 14%;
+  left: 6%;
+  overflow: hidden;
+  height: 24%;
+  border: 1px solid rgba(255, 210, 9, 0.16);
+  color: rgba(255, 210, 9, 0.78);
+  background:
+    linear-gradient(90deg, rgba(255, 210, 9, 0.08), transparent 28%, rgba(255, 210, 9, 0.08)),
+    #090403;
+  font-family: var(--mono);
+  font-size: clamp(0.5rem, 0.8vw, 0.66rem);
+  letter-spacing: 0.12em;
+  line-height: 1.55;
+  white-space: nowrap;
+}
+
+.cipher-strip span {
+  display: inline-block;
+  min-width: 200%;
+  animation: cipher-drift 7s linear infinite;
+}
+
+.is-pending .cipher-strip {
+  color: rgba(234, 219, 184, 0.28);
+  background: rgba(9, 4, 3, 0.36);
+}
+
+@keyframes cipher-drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.wax-seal {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  display: grid;
+  width: clamp(1.65rem, 2.8vw, 2.3rem);
+  height: clamp(1.65rem, 2.8vw, 2.3rem);
+  place-items: center;
+  border-radius: 48% 52% 45% 55% / 52% 47% 53% 48%;
+  color: rgba(255, 226, 175, 0.86);
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.18), transparent 24%),
+    radial-gradient(circle at 50% 54%, #a82334, #5e0c17 66%, #2b0409);
+  box-shadow:
+    0 0.28rem 0.48rem rgba(0, 0, 0, 0.42),
+    inset 0 -0.28rem 0.45rem rgba(0, 0, 0, 0.34);
+  font-weight: 700;
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
+
+.is-pending .wax-seal {
+  color: rgba(41, 24, 15, 0.48);
+  background: rgba(234, 219, 184, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(80, 45, 20, 0.34);
+}
+
+.winner-ribbon {
+  position: absolute;
+  right: -1.25rem;
+  bottom: 0.55rem;
+  z-index: 3;
+  padding: 0.18rem 1.3rem;
+  color: #160c03;
+  background: var(--zama);
+  box-shadow: 0 0.25rem 0.6rem rgba(0, 0, 0, 0.4);
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: rotate(-15deg);
+}
+
+.is-winner .envelope-object {
+  filter: drop-shadow(0 0 1rem rgba(255, 210, 9, 0.28));
+}
+
+.object-label {
+  width: max-content;
+  max-width: 9rem;
+  margin: 0.35rem auto 0;
+  padding: 0.2rem 0.42rem 0.25rem;
+  color: var(--paper);
+  background: rgba(8, 3, 2, 0.68);
+  border: 1px solid rgba(215, 173, 82, 0.18);
+  border-radius: 0.14rem 0.4rem 0.14rem 0.4rem;
+  box-shadow: 0 0.35rem 0.7rem rgba(0, 0, 0, 0.4);
+  text-align: center;
+}
+
+.object-label strong,
+.object-label span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.object-label strong {
+  font-size: 0.74rem;
+  line-height: 1;
+}
+
+.object-label span {
+  margin-top: 0.12rem;
+  color: var(--paper-dim);
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.04em;
+}
+
+
+.behavior-slip {
+  position: absolute;
+  top: -0.42rem;
+  left: 50%;
+  z-index: 5;
+  padding: 0.11rem 0.28rem 0.13rem;
+  color: rgba(22, 12, 3, 0.9);
+  background: linear-gradient(180deg, #eadbb8, #c9b37e);
+  border: 1px solid rgba(80, 45, 20, 0.35);
+  border-radius: 0.12rem 0.36rem 0.12rem 0.36rem;
+  box-shadow: 0 0.22rem 0.42rem rgba(0, 0, 0, 0.34);
+  font-family: var(--mono);
+  font-size: 0.43rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: translateX(-50%) rotate(-2deg);
+  white-space: nowrap;
+}
+
+/* ---------- empty chair ---------- */
+.chair-invitation {
+  position: relative;
+  display: grid;
+  width: clamp(5.2rem, 8vw, 7.2rem);
+  height: clamp(5.8rem, 10vw, 8rem);
+  margin: 0 auto;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.chair-back {
+  position: absolute;
+  inset: 0 8% 16%;
+  border: 2px solid rgba(255, 210, 9, 0.56);
+  border-radius: 48% 52% 40% 44% / 58% 58% 34% 32%;
+  background:
+    radial-gradient(circle at 50% 25%, rgba(255, 210, 9, 0.13), transparent 34%),
+    linear-gradient(180deg, rgba(17, 63, 55, 0.56), rgba(4, 16, 14, 0.46));
+  box-shadow:
+    0 0 1.3rem rgba(255, 210, 9, 0.16),
+    inset 0 0 1.3rem rgba(0, 0, 0, 0.48);
+}
+
+.chair-back::before,
+.chair-back::after {
+  position: absolute;
+  bottom: -24%;
+  width: 2px;
+  height: 28%;
+  content: '';
+  background: rgba(215, 173, 82, 0.52);
+}
+
+.chair-back::before { left: 29%; transform: rotate(8deg); }
+.chair-back::after { right: 29%; transform: rotate(-8deg); }
+
+.chair-invitation::after {
+  position: absolute;
+  right: 18%;
+  bottom: 5%;
+  left: 18%;
+  height: 24%;
+  content: '';
+  border: 1px solid rgba(255, 210, 9, 0.42);
+  border-radius: 50% 50% 28% 28% / 72% 72% 24% 24%;
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(255, 210, 9, 0.12), transparent 42%),
+    linear-gradient(180deg, rgba(21, 76, 66, 0.68), rgba(5, 20, 17, 0.62));
+  box-shadow: 0 0.55rem 1rem rgba(0, 0, 0, 0.42), inset 0 -0.35rem 0.55rem rgba(0, 0, 0, 0.42);
+}
+
+.chair-invitation:hover .chair-back {
+  border-color: var(--zama);
+  box-shadow: 0 0 1.8rem rgba(255, 210, 9, 0.28), inset 0 0 1.3rem rgba(0, 0, 0, 0.48);
+}
+
+.chair-label {
+  position: relative;
+  z-index: 2;
+  max-width: 6.4rem;
+  padding: 0.3rem 0.46rem;
+  color: #160c03;
+  background: linear-gradient(180deg, #ffd209, #d8a900);
+  border-radius: 0.14rem 0.5rem 0.14rem 0.5rem;
+  box-shadow: 0 0.45rem 0.8rem rgba(0, 0, 0, 0.44);
+  font-family: var(--mono);
+  font-size: 0.57rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.15;
+  text-transform: uppercase;
+}
+
+.chair-invitation:disabled {
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* ---------- evidence ledger ---------- */
+.evidence-ledger {
+  position: fixed;
+  top: 4.6rem;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: auto;
+  z-index: 45;
+  width: clamp(14rem, 17vw, 17rem);
+  min-width: 14rem;
+  max-height: calc(100dvh - 11rem);
+  padding: 1rem 0.95rem 1.1rem 1.2rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: var(--paper-ink);
+  background:
+    linear-gradient(90deg, rgba(91, 43, 20, 0.18), transparent 0.55rem),
+    repeating-linear-gradient(180deg, transparent 0 1.55rem, rgba(78, 48, 22, 0.08) 1.55rem calc(1.55rem + 1px)),
+    linear-gradient(100deg, #eadbb8, #d2bf94 72%, #bda36d);
+  border: 1px solid rgba(56, 31, 15, 0.5);
+  border-radius: 0.25rem 1.15rem 0.35rem 0.8rem;
+  box-shadow: 0 1.4rem 2.5rem rgba(0, 0, 0, 0.58), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  scrollbar-width: thin;
+}
+
+.evidence-ledger::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.56rem;
+  width: 1px;
+  content: '';
+  background: rgba(156, 36, 55, 0.38);
+}
+
+.ledger-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 2px solid rgba(41, 24, 15, 0.62);
+}
+
+.ledger-head span,
+.ledger-head strong {
+  display: block;
+}
+
+.ledger-head span {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ledger-head strong {
+  margin-top: 0.1rem;
+  font-size: 1.35rem;
+  line-height: 0.9;
+}
+
+.ledger-close {
+  display: none;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid rgba(41, 24, 15, 0.32);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.ledger-hint {
+  margin: 0.75rem 0;
+  color: rgba(41, 24, 15, 0.62);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  line-height: 1.35;
+}
+
+.ledger-lots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.7rem 0;
+}
+
+.ledger-lot {
+  min-width: 3.1rem;
+  padding: 0.28rem 0.38rem;
+  border: 1px solid rgba(41, 24, 15, 0.28);
+  border-radius: 0.12rem 0.42rem 0.12rem 0.42rem;
+  color: var(--paper-ink);
+  background: rgba(255, 255, 255, 0.13);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  line-height: 1.05;
+}
+
+.ledger-lot span,
+.ledger-lot em {
+  display: block;
+}
+
+.ledger-lot span {
+  font-weight: 600;
+}
+
+.ledger-lot em {
+  margin-top: 0.12rem;
+  font-size: 0.48rem;
+  font-style: normal;
+}
+
+.ledger-lot.selected {
+  border-color: rgba(156, 36, 55, 0.66);
+  background: rgba(156, 36, 55, 0.12);
+}
+
+.ledger-seats {
+  margin: 0.7rem 0 0.9rem;
+  padding: 0;
+  list-style: none;
+}
+
+.ledger-seat {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  gap: 0.45rem;
+  align-items: baseline;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(41, 24, 15, 0.28);
+  font-size: 0.9rem;
+}
+
+.ledger-no {
+  color: rgba(156, 36, 55, 0.82);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  font-weight: 600;
+}
+
+.ledger-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ledger-state {
+  color: rgba(41, 24, 15, 0.62);
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.03em;
+}
+
+.ledger-seat.is-open .ledger-state {
+  color: #7d4d00;
+}
+
+.ledger-seat.is-winner .ledger-name,
+.ledger-seat.is-winner .ledger-state {
+  color: #141003;
+  font-weight: 700;
+}
+
+.verdict-book {
+  margin: 0.85rem 0;
+  padding: 0.66rem 0.2rem 0.6rem;
+  border-top: 2px solid rgba(41, 24, 15, 0.72);
+  border-bottom: 2px solid rgba(41, 24, 15, 0.72);
+  background: linear-gradient(90deg, transparent, rgba(255, 210, 9, 0.08), transparent);
+}
+
+.verdict-line {
+  display: block;
+  padding: 0.26rem 0 0.34rem;
+}
+
+.verdict-line span {
+  display: block;
+  color: rgba(41, 24, 15, 0.62);
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
+}
+
+.verdict-line strong {
+  display: block;
+  overflow: hidden;
+  margin-top: 0.16rem;
+  border-bottom: 1px solid rgba(41, 24, 15, 0.42);
+  color: #1b1009;
+  font-size: 1.02rem;
+  line-height: 1.08;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verdict-line strong.is-decrypting {
+  color: #5b3f00;
+  font-family: var(--mono);
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 0.45rem rgba(255, 210, 9, 0.42);
+}
+
+.ledger-disclosure {
+  margin-top: 0.55rem;
+  border-top: 1px solid rgba(41, 24, 15, 0.28);
+}
+
+.ledger-disclosure summary {
+  padding: 0.46rem 0 0.34rem;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ledger-disclosure summary small {
+  display: block;
+  margin-top: 0.1rem;
+  color: rgba(41, 24, 15, 0.52);
+  font-size: 0.48rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.proof-table,
+.log-lines {
+  padding: 0.15rem 0 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+}
+
+.proof-row {
+  display: grid;
+  grid-template-columns: 1.8rem 1fr auto;
+  gap: 0.35rem;
+  padding: 0.2rem 0;
+  border-bottom: 1px dotted rgba(41, 24, 15, 0.28);
+}
+
+.proof-row code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proof-row em {
+  font-style: normal;
+}
+
+.proof-row.fresh code {
+  color: #6b4500;
+  font-weight: 600;
+}
+
+.log-lines div {
+  padding: 0.18rem 0;
+  border-bottom: 1px dotted rgba(41, 24, 15, 0.24);
+  line-height: 1.35;
+}
+
+.ledger-toggle {
+  position: fixed;
+  right: max(0.85rem, env(safe-area-inset-right));
+  bottom: calc(var(--dock-height, 6rem) + 1.6rem + env(safe-area-inset-bottom));
+  z-index: 50;
+  display: none;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(255, 210, 9, 0.42);
+  border-radius: 0.2rem 0.75rem 0.2rem 0.75rem;
+  color: var(--zama);
+  background: rgba(8, 3, 2, 0.78);
+  box-shadow: 0 0.7rem 1.3rem rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------- action dock ---------- */
+.action-dock {
+  position: fixed;
+  bottom: max(0.75rem, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 55;
+  width: min(54rem, calc(100% - 2rem));
+  padding: 0.65rem 0.85rem 0.58rem;
+  color: var(--paper);
+  background:
+    linear-gradient(90deg, rgba(156, 36, 55, 0.18), transparent 16%, transparent 82%, rgba(255, 210, 9, 0.06)),
+    linear-gradient(180deg, rgba(31, 12, 8, 0.93), rgba(9, 3, 2, 0.94));
+  border: 1px solid rgba(215, 173, 82, 0.28);
+  border-radius: 1.3rem 0.55rem 1.15rem 0.65rem;
+  box-shadow:
+    0 1.2rem 2.4rem rgba(0, 0, 0, 0.66),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  transform: translateX(-50%);
+}
+
+.action-dock::before {
+  position: absolute;
+  top: 50%;
+  left: -0.72rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  content: '';
+  border-radius: 49% 51% 46% 54%;
+  background: radial-gradient(circle at 36% 30%, #c33a45, #650d18 68%, #2a0408);
+  box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.42);
+  transform: translateY(-50%);
+}
+
+.dock-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.dock-copy {
+  min-width: 0;
+}
+
+.dock-copy span,
+.dock-copy strong {
+  display: block;
+}
+
+.dock-copy span {
+  color: var(--paper-dim);
+  font-family: var(--mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.dock-copy strong {
+  overflow: hidden;
+  margin-top: 0.1rem;
+  font-size: clamp(1rem, 1.7vw, 1.35rem);
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.commit-sentence {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+  gap: 0.42rem;
+  font-size: clamp(1rem, 1.7vw, 1.32rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.bid-blank input {
+  width: 4.8rem;
+  padding: 0 0.2rem 0.14rem;
+  border: 0;
+  border-bottom: 2px solid rgba(255, 210, 9, 0.56);
+  outline: 0;
+  color: var(--zama);
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 1.24em;
+  font-weight: 600;
+  text-align: center;
+}
+
+.bid-blank input::placeholder {
+  color: rgba(255, 210, 9, 0.32);
+}
+
+.bid-blank input:focus {
+  border-bottom-color: var(--zama);
+  box-shadow: 0 0.5rem 0.8rem -0.5rem rgba(255, 210, 9, 0.34);
+}
+
+.wax-button {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.58rem 0.9rem;
+  border: 1px solid rgba(255, 210, 9, 0.22);
+  border-radius: 48% 52% 45% 55% / 56% 46% 54% 44%;
+  color: #160c03;
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.32), transparent 24%),
+    linear-gradient(180deg, #ffd209, #c99b00);
+  box-shadow:
+    0 0.5rem 0.9rem rgba(0, 0, 0, 0.42),
+    inset 0 -0.22rem 0.4rem rgba(79, 48, 0, 0.22);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.wax-button:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.wax-button:disabled {
+  cursor: not-allowed;
+  filter: grayscale(0.35) brightness(0.86);
+  opacity: 0.85;
+}
+
+.wax-button.secondary {
+  color: var(--paper);
+  background:
+    radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.08), transparent 24%),
+    linear-gradient(180deg, #6c1720, #35070d);
+  border-color: rgba(234, 219, 184, 0.22);
+}
+
+.wax-button.quiet {
+  color: var(--paper-dim);
+  background: rgba(234, 219, 184, 0.08);
+  border-color: rgba(234, 219, 184, 0.16);
+}
+
+.dock-note {
+  margin-top: 0.32rem;
+  overflow: hidden;
+  color: rgba(234, 219, 184, 0.58);
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  letter-spacing: 0.07em;
+  text-align: center;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.dock-error,
+.dock-proof {
+  margin-top: 0.42rem;
+  padding: 0.32rem 0.48rem;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  line-height: 1.3;
+}
+
+.dock-proof {
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+}
+
+.dock-error {
+  border-left: 3px solid #d94a56;
+  color: #ffd1d5;
+  background: rgba(156, 36, 55, 0.18);
+}
+
+.dock-proof {
+  border-left: 3px solid var(--zama);
+  color: var(--zama);
+  background: rgba(255, 210, 9, 0.09);
+}
+
+
+/* ---------- prepared cipher checkpoint ---------- */
+.envelope-object.is-unsigned {
+  filter: saturate(0.82) drop-shadow(0 0.85rem 1rem rgba(0, 0, 0, 0.5));
+}
+
+.envelope-object.is-unsigned .wax-seal {
+  color: rgba(255, 210, 9, 0.86);
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.14), transparent 24%),
+    radial-gradient(circle at 50% 54%, #5f1420, #240509 70%);
+  box-shadow:
+    0 0 0 2px rgba(255, 210, 9, 0.28),
+    0 0.28rem 0.48rem rgba(0, 0, 0, 0.42),
+    inset 0 -0.28rem 0.45rem rgba(0, 0, 0, 0.34);
+}
+
+.unsigned-tag,
+.opened-bid {
+  position: absolute;
+  left: 50%;
+  z-index: 4;
+  padding: 0.13rem 0.34rem 0.16rem;
+  color: #160c03;
+  background: var(--paper);
+  box-shadow: 0 0.2rem 0.42rem rgba(0, 0, 0, 0.38);
+  font-family: var(--mono);
+  font-size: 0.48rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  transform: translateX(-50%) rotate(-3deg);
+  white-space: nowrap;
+}
+
+.unsigned-tag {
+  bottom: -0.38rem;
+  color: #5f1420;
+}
+
+.opened-bid {
+  top: -0.44rem;
+  color: #2b180b;
+  background: #ffd209;
+}
+
+.signing-receipt {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin-top: 0.52rem;
+  border: 1px solid rgba(215, 173, 82, 0.2);
+  border-radius: 0.42rem 0.18rem 0.42rem 0.18rem;
+  background: rgba(215, 173, 82, 0.18);
+}
+
+.signing-receipt div {
+  min-width: 0;
+  padding: 0.36rem 0.42rem 0.4rem;
+  background: rgba(8, 3, 2, 0.56);
+}
+
+.signing-receipt span,
+.signing-receipt strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signing-receipt span {
+  color: rgba(234, 219, 184, 0.54);
+  font-family: var(--mono);
+  font-size: 0.45rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.signing-receipt strong {
+  margin-top: 0.12rem;
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.53rem;
+  font-weight: 500;
+}
+
+
+/* ---------- first-seal onboarding ---------- */
+.clerk-rule {
+  margin: -0.05rem 0 0.48rem;
+  padding-bottom: 0.42rem;
+  border-bottom: 1px solid rgba(215, 173, 82, 0.2);
+  text-align: center;
+}
+
+.clerk-rule span,
+.clerk-rule strong {
+  display: block;
+}
+
+.clerk-rule span {
+  color: var(--paper-dim);
+  font-family: var(--mono);
+  font-size: 0.49rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.clerk-rule strong {
+  margin-top: 0.14rem;
+  color: var(--paper);
+  font-size: clamp(0.86rem, 1.35vw, 1.05rem);
+  font-weight: 500;
+  line-height: 1.12;
+}
+
+.verdict-breakdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(11rem, 0.95fr);
+  gap: 0.55rem;
+  margin-top: 0.45rem;
+  padding: 0.42rem 0.5rem 0.45rem;
+  border: 1px solid rgba(215, 173, 82, 0.2);
+  border-radius: 0.44rem 0.18rem 0.44rem 0.18rem;
+  background: rgba(234, 219, 184, 0.055);
+}
+
+.verdict-cause {
+  min-width: 0;
+}
+
+.verdict-cause span {
+  display: block;
+  color: rgba(234, 219, 184, 0.54);
+  font-family: var(--mono);
+  font-size: 0.45rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.verdict-cause p {
+  margin: 0.16rem 0 0;
+  color: rgba(234, 219, 184, 0.84);
+  font-family: var(--mono);
+  font-size: 0.52rem;
+  line-height: 1.28;
+}
+
+.verdict-cause .player-cause {
+  color: var(--zama);
+}
+
+.verdict-reactions {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.18rem;
+}
+
+.verdict-reactions q {
+  min-width: 0;
+  overflow: hidden;
+  color: rgba(242, 196, 109, 0.9);
+  font-size: 0.72rem;
+  font-style: italic;
+  line-height: 1.12;
+  quotes: '“' '”';
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verdict-reactions q::before,
+.verdict-reactions q::after {
+  color: rgba(255, 210, 9, 0.72);
+}
+
+.verdict-reactions b {
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.48rem;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ledger-cause {
+  color: rgba(41, 24, 15, 0.78);
+}
+
+.dock-contrast.perfect {
+  border-left-color: var(--zama);
+}
+
+.perfect-reaction {
+  margin-top: 0.34rem;
+  overflow: hidden;
+  color: rgba(242, 196, 109, 0.9);
+  font-size: 0.72rem;
+  font-style: italic;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.perfect-reaction b {
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.48rem;
+  font-style: normal;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ---------- practice contrast ---------- */
+.action-dock.is-practice {
+  border-color: rgba(156, 36, 55, 0.42);
+  background:
+    linear-gradient(90deg, rgba(156, 36, 55, 0.24), transparent 18%, transparent 82%, rgba(215, 173, 82, 0.08)),
+    linear-gradient(180deg, rgba(35, 13, 9, 0.94), rgba(10, 4, 3, 0.95));
+}
+
+.is-practice .cipher-strip {
+  color: rgba(91, 22, 31, 0.84);
+  background: linear-gradient(90deg, rgba(234, 219, 184, 0.3), rgba(112, 40, 31, 0.18));
+}
+
+.dock-contrast {
+  margin-top: 0.42rem;
+  padding: 0.32rem 0.48rem;
+  border-left: 3px solid var(--zama);
+  color: rgba(234, 219, 184, 0.82);
+  background: rgba(255, 210, 9, 0.07);
+  font-family: var(--mono);
+  font-size: 0.53rem;
+  line-height: 1.3;
+}
+
+.practice-exposure {
+  margin-top: 0.8rem;
+  padding: 0.58rem 0.62rem 0.65rem;
+  border: 1px solid rgba(156, 36, 55, 0.34);
+  border-radius: 0.45rem 0.16rem 0.45rem 0.16rem;
+  background: rgba(156, 36, 55, 0.09);
+}
+
+.practice-exposure > span {
+  display: block;
+  color: rgba(91, 22, 31, 0.78);
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.practice-bids {
+  margin-top: 0.42rem;
+  font-family: var(--mono);
+  font-size: 0.53rem;
+}
+
+.practice-bids div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.17rem 0;
+  border-bottom: 1px dotted rgba(41, 24, 15, 0.24);
+}
+
+.practice-exposure p {
+  margin: 0.48rem 0 0;
+  color: rgba(41, 24, 15, 0.68);
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  line-height: 1.35;
+}
+
+/* ---------- responsive staging ---------- */
+@media (max-width: 1100px) {
+  .rule-placard {
+    display: none;
+  }
+
+  .opponent-row {
+    right: clamp(3rem, 6vw, 6rem);
+    left: clamp(3rem, 6vw, 6rem);
+  }
+
+  .evidence-ledger {
+    width: 19rem;
+  }
+}
+
+@media (max-width: 1100px) {
+  .evidence-ledger {
+    top: auto;
+    right: max(0.55rem, env(safe-area-inset-right));
+    bottom: calc(5.6rem + env(safe-area-inset-bottom));
+    left: max(0.55rem, env(safe-area-inset-left));
+    width: auto;
+    min-width: 0;
+    max-height: min(62dvh, 33rem);
+    transform: translateY(calc(100% + 7rem));
+    visibility: hidden;
+    transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 360ms;
+  }
+
+  .evidence-ledger.is-open {
+    transform: translateY(0);
+    visibility: visible;
+    transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .ledger-close,
+  .ledger-toggle {
+    display: grid;
+    place-items: center;
+  }
+}
+
+@media (max-width: 700px) {
+  body {
+    font-size: 16px;
+  }
+
+  .stage-topline {
+    grid-template-columns: auto auto;
+  }
+
+  .network-strip {
+    gap: 0.3rem;
+  }
+
+  .contract-seal {
+    max-width: 7.4rem;
+  }
+
+  .opponent-row {
+    top: clamp(4.5rem, 9vh, 5.7rem);
+    right: 4vw;
+    left: 4vw;
+  }
+
+  .opponent {
+    width: clamp(5rem, 25vw, 6.6rem);
+  }
+
+  .opponent-1 {
+    transform: translateY(0.3rem) scale(0.98);
+  }
+
+  .opponent strong {
+    font-size: 0.72rem;
+  }
+
+  .opponent span {
+    font-size: 0.43rem;
+  }
+
+  .table-space {
+    top: 37.5%;
+    width: 100vw;
+    height: 43vh;
+  }
+
+  .table-rim {
+    inset: 12% -8% 7%;
+  }
+
+  .table-felt {
+    inset: 17% -2% 13%;
+  }
+
+  .lot-tag {
+    top: 39%;
+    width: min(15rem, 48vw);
+    padding: 0.48rem 0.55rem 0.55rem;
+  }
+
+  .lot-tag strong {
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  .seat-place {
+    width: 5.6rem;
+  }
+
+  .seat-0 { left: 14%; top: 28%; }
+  .seat-1 { left: 50%; top: 15%; }
+  .seat-2 { left: 86%; top: 28%; }
+  .seat-3 { left: 50%; top: 79%; }
+
+  .object-label {
+    max-width: 6.5rem;
+    padding: 0.17rem 0.3rem 0.2rem;
+  }
+
+  .object-label strong {
+    font-size: 0.62rem;
+  }
+
+  .object-label span {
+    font-size: 0.43rem;
+  }
+
+  .chair-invitation {
+    width: 5rem;
+    height: 5.7rem;
+  }
+
+  .chair-label {
+    max-width: 5rem;
+    font-size: 0.48rem;
+  }
+
+  .action-dock {
+    width: calc(100% - 1rem);
+    padding: 0.55rem 0.62rem 0.5rem;
+    border-radius: 0.85rem 0.42rem 0.85rem 0.48rem;
+  }
+
+  .dock-main {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+
+  .dock-copy {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+
+  .dock-copy strong {
+    white-space: normal;
+  }
+
+  .commit-sentence {
+    flex: 1 1 100%;
+    justify-content: center;
+    font-size: 0.98rem;
+  }
+
+  .bid-blank input {
+    width: 4.1rem;
+  }
+
+  .opponent-action {
+    font-size: 0.45rem;
+  }
+
+  .clerk-rule {
+    margin-bottom: 0.38rem;
+    padding-bottom: 0.34rem;
+  }
+
+  .clerk-rule strong {
+    font-size: 0.78rem;
+  }
+
+  .verdict-breakdown {
+    grid-template-columns: 1fr;
+    gap: 0.32rem;
+    padding: 0.34rem 0.4rem 0.36rem;
+  }
+
+  .verdict-cause p {
+    font-size: 0.47rem;
+    line-height: 1.2;
+  }
+
+  .verdict-reactions {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+
+  .verdict-reactions q {
+    width: 100%;
+    font-size: 0.62rem;
+  }
+
+  .signing-receipt {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .signing-receipt div {
+    padding: 0.28rem 0.34rem 0.32rem;
+  }
+
+  .signing-receipt strong {
+    font-size: 0.47rem;
+  }
+
+  .wax-button {
+    min-height: 2.75rem;
+    padding: 0.52rem 0.72rem;
+    font-size: 0.55rem;
+  }
+
+  .dock-note {
+    font-size: 0.45rem;
+  }
+}
+
+@media (max-height: 640px) and (min-width: 701px) {
+  .opponent-row {
+    top: 4.1rem;
+  }
+
+  .opponent {
+    width: clamp(5.4rem, 9vw, 7.2rem);
+  }
+
+  .table-space {
+    top: 39%;
+    height: 48vh;
+  }
+
+  .seat-place {
+    width: clamp(5.4rem, 8vw, 7.4rem);
+  }
+
+  .object-label span {
+    display: none;
+  }
+
+  .action-dock {
+    width: min(47rem, calc(100% - 2rem));
+    padding-top: 0.5rem;
+    padding-bottom: 0.45rem;
+  }
+
+  .clerk-rule strong {
+    font-size: 0.82rem;
+  }
+
+  .verdict-breakdown {
+    margin-top: 0.34rem;
+    padding-top: 0.32rem;
+    padding-bottom: 0.32rem;
+  }
+
+  .verdict-cause p {
+    font-size: 0.47rem;
+  }
+
+  .verdict-reactions q {
+    font-size: 0.62rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .cipher-strip span {
+    animation: none;
+  }
+}
+
+.ledger-toggle[hidden] {
+  display: none;
+}
+
+/* ---------- Auctioneer's Lens clarity pass ---------- */
+.document-card {
+  color: var(--paper-ink);
+  background:
+    linear-gradient(96deg, rgba(95, 65, 28, 0.12), transparent 22%, transparent 78%, rgba(95, 65, 28, 0.1)),
+    linear-gradient(180deg, #eeddb6, #d4c091);
+  border: 1px solid rgba(68, 40, 18, 0.45);
+  box-shadow: 0 0.9rem 1.5rem rgba(0, 0, 0, 0.46), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.card-kicker {
+  display: block;
+  color: rgba(91, 22, 31, 0.78);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+/* The camera never controls the dock; it only directs attention in the room. */
+.auction-scene {
+  transform-origin: 50% 58%;
+  transition:
+    transform 680ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 320ms ease,
+    filter 680ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.opponent-row,
+.lot-tag,
+.seat-place,
+.commission-card {
+  transition:
+    opacity 420ms ease,
+    filter 420ms ease,
+    box-shadow 420ms ease;
+}
+
+.focus-chair .auction-scene {
+  transform: scale(1.045);
+  transform-origin: 50% 76%;
+}
+
+.focus-envelope .auction-scene {
+  transform: scale(1.055);
+  transform-origin: 50% 73%;
+}
+
+.focus-verdict .auction-scene {
+  transform: scale(1.025);
+  transform-origin: 50% 56%;
+}
+
+/* Directed Table P0: emphasis is composed with position and scale, never
+   by dimming text the player must read. Gameplay text stays full opacity. */
+
+.focus-chair .commission-card,
+.focus-chair .seat-3 .chair-invitation,
+.focus-envelope .seat-3 .envelope-object {
+  filter: brightness(1.07);
+}
+
+.focus-envelope .seat-3 .envelope-object {
+  transform: translateY(-0.18rem) scale(1.055);
+  box-shadow:
+    0 1.25rem 1.8rem rgba(0, 0, 0, 0.58),
+    0 0 1.4rem rgba(255, 210, 9, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 -0.75rem 1rem rgba(96, 55, 20, 0.2);
+}
+
+/* Cipher material changes state; it no longer perpetually crawls. */
+.cipher-strip span {
+  animation: cipher-scan 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes cipher-scan {
+  from {
+    opacity: 0.18;
+    transform: translateX(12%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* Evidence is progressive disclosure on every viewport. */
+.opponent-row {
+  right: clamp(5rem, 10vw, 11rem);
+}
+
+.evidence-ledger {
+  transform: translateX(calc(100% + 2rem));
+  visibility: hidden;
+  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s 360ms;
+}
+
+.evidence-ledger.is-open {
+  transform: translateX(0);
+  visibility: visible;
+  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ledger-close,
+.ledger-toggle {
+  display: grid;
+  place-items: center;
+}
+
+/* Physical commission and richer lot card. */
+.commission-card {
+  position: absolute;
+  top: 69%;
+  left: 23%;
+  z-index: 18;
+  width: clamp(11.5rem, 17vw, 15.5rem);
+  padding: 0.68rem 0.78rem 0.74rem;
+  border-radius: 0.2rem 0.55rem 0.18rem 0.5rem;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  pointer-events: auto;
+}
+
+.commission-card::before {
+  position: absolute;
+  top: -0.34rem;
+  left: 18%;
+  width: 0.68rem;
+  height: 0.68rem;
+  content: '';
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #c33a45, #650d18 70%);
+  box-shadow: 0 0.12rem 0.25rem rgba(0, 0, 0, 0.45);
+}
+
+.commission-card strong {
+  display: block;
+  margin-top: 0.24rem;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.03;
+}
+
+.commission-card p {
+  margin: 0.34rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.18;
+}
+
+.commission-card em {
+  display: block;
+  margin-top: 0.34rem;
+  color: rgba(41, 24, 15, 0.72);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-style: normal;
+  letter-spacing: 0.02em;
+}
+
+.lot-tag {
+  width: min(23rem, 37%);
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  gap: 0.62rem;
+  align-items: center;
+  padding: 0.62rem 0.74rem 0.68rem;
+  text-align: left;
+}
+
+.lot-glyph {
+  display: grid !important;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid rgba(68, 40, 18, 0.42);
+  border-radius: 50%;
+  color: rgba(91, 22, 31, 0.84) !important;
+  background:
+    radial-gradient(circle at 36% 30%, rgba(255, 255, 255, 0.34), transparent 30%),
+    rgba(156, 36, 55, 0.08);
+  font-family: var(--serif) !important;
+  font-size: 1.2rem !important;
+  font-weight: 700;
+  letter-spacing: 0 !important;
+  line-height: 1;
+  text-transform: none !important;
+}
+
+.lot-copy {
+  min-width: 0;
+}
+
+.lot-copy > span,
+.lot-copy > em {
+  display: block;
+  overflow: hidden;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lot-copy > em {
+  margin-top: 0.2rem;
+  color: rgba(41, 24, 15, 0.7);
+  font-style: normal;
+  text-transform: none;
+}
+
+.lot-copy > strong {
+  display: block;
+  margin: 0.16rem 0 0;
+  font-size: clamp(1rem, 1.35vw, 1.22rem);
+  line-height: 1.02;
+  white-space: normal;
+}
+
+.lot-note {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 0.26rem;
+  color: rgba(41, 24, 15, 0.74);
+  font-size: 0.78rem;
+  font-style: italic;
+  line-height: 1.16;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Typography floor and clearer action dock. */
+.action-dock {
+  width: min(58rem, calc(100% - 2rem));
+}
+
+.dock-inner {
+  position: relative;
+}
+
+.dock-copy span {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.dock-copy strong {
+  overflow: visible;
+  font-size: clamp(1.16rem, 1.9vw, 1.55rem);
+  line-height: 1.06;
+  white-space: normal;
+}
+
+.dock-copy em {
+  display: block;
+  margin-top: 0.26rem;
+  color: var(--paper-dim);
+  font-size: 0.9rem;
+  font-style: normal;
+  line-height: 1.22;
+}
+
+.commit-sentence {
+  gap: 0.55rem;
+  font-size: clamp(1.08rem, 1.8vw, 1.5rem);
+  line-height: 1.05;
+}
+
+.bid-blank input {
+  width: 5.3rem;
+  min-height: 2.75rem;
+  font-size: 1.24em;
+}
+
+.wax-button {
+  padding: 0.62rem 0.95rem;
+  font-size: 0.76rem;
+  letter-spacing: 0.06em;
+}
+
+.dock-note {
+  overflow: visible;
+  margin-top: 0.42rem;
+  font-size: 0.68rem;
+  line-height: 1.3;
+  white-space: normal;
+}
+
+.paper-warning {
+  margin-top: 0.42rem;
+  padding: 0.38rem 0.5rem;
+  border-left: 3px solid var(--crimson);
+  color: rgba(234, 219, 184, 0.84);
+  background: rgba(156, 36, 55, 0.12);
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.commission-inline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  margin: -0.08rem 0 0.52rem;
+  padding: 0.5rem 0.64rem;
+  color: var(--paper-ink);
+  background:
+    linear-gradient(96deg, rgba(95, 65, 28, 0.12), transparent 24%, transparent 78%, rgba(95, 65, 28, 0.1)),
+    linear-gradient(180deg, #eeddb6, #d1bd90);
+  border: 1px solid rgba(68, 40, 18, 0.42);
+  border-radius: 0.28rem 0.68rem 0.28rem 0.68rem;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.commission-inline span,
+.commission-inline em {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.commission-inline span {
+  color: rgba(91, 22, 31, 0.78);
+  font-weight: 700;
+}
+
+.commission-inline strong {
+  min-width: 0;
+  font-size: 0.98rem;
+  line-height: 1.1;
+}
+
+.commission-inline em {
+  color: rgba(41, 24, 15, 0.7);
+  font-style: normal;
+  text-align: right;
+}
+
+/* Scannable verdict document. */
+.verdict-document {
+  overflow: hidden;
+  padding: 0.74rem 0.86rem 0.78rem;
+  color: var(--paper-ink);
+  background:
+    linear-gradient(96deg, rgba(95, 65, 28, 0.12), transparent 22%, transparent 78%, rgba(95, 65, 28, 0.1)),
+    linear-gradient(180deg, #efdfba, #d3bf91);
+  border: 1px solid rgba(68, 40, 18, 0.46);
+  border-radius: 0.32rem 0.78rem 0.32rem 0.72rem;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.verdict-document.good {
+  border-color: rgba(38, 93, 67, 0.52);
+}
+
+.verdict-document.bad {
+  border-color: rgba(156, 36, 55, 0.62);
+}
+
+.verdict-document-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid rgba(41, 24, 15, 0.58);
+}
+
+.verdict-document-head span {
+  color: rgba(91, 22, 31, 0.78);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.verdict-document-head strong {
+  font-size: clamp(1.3rem, 2.25vw, 1.9rem);
+  line-height: 0.95;
+  text-align: right;
+}
+
+.verdict-body-grid {
+  display: grid;
+  grid-template-columns: minmax(10rem, 0.75fr) minmax(0, 1.25fr);
+  gap: 0.7rem;
+  align-items: stretch;
+  margin-top: 0.62rem;
+}
+
+.verdict-hero {
+  display: grid;
+  align-content: center;
+  min-height: 5.4rem;
+  padding: 0.58rem 0.68rem;
+  border: 1px solid rgba(41, 24, 15, 0.3);
+  border-radius: 0.24rem 0.52rem 0.24rem 0.48rem;
+  background: rgba(255, 255, 255, 0.16);
+  text-align: center;
+}
+
+.verdict-hero span,
+.verdict-hero em {
+  color: rgba(41, 24, 15, 0.66);
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.verdict-hero strong {
+  display: block;
+  margin: 0.08rem 0;
+  color: #140b05;
+  font-size: clamp(2rem, 3.6vw, 2.75rem);
+  line-height: 0.95;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Directed Table P0: when the hero carries the player's result, it is the
+   dominant figure on the screen and takes the verdict's accent tone. */
+.verdict-hero.is-result {
+  border-color: rgba(41, 24, 15, 0.42);
+}
+
+.verdict-hero.is-result strong {
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+}
+
+.verdict-document.good .verdict-hero.is-result strong {
+  color: #1d5c34;
+}
+
+.verdict-document.bad .verdict-hero.is-result strong {
+  color: #8c1f2c;
+}
+
+.verdict-document.neutral .verdict-hero.is-result strong {
+  color: #140b05;
+}
+
+.verdict-hero em {
+  font-style: normal;
+  text-transform: none;
+}
+
+.verdict-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid rgba(41, 24, 15, 0.28);
+  border-radius: 0.24rem 0.52rem 0.24rem 0.48rem;
+  background: rgba(41, 24, 15, 0.24);
+}
+
+.verdict-facts div {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  min-height: 5.4rem;
+  padding: 0.52rem 0.58rem;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.verdict-facts span,
+.verdict-facts strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.verdict-facts span {
+  color: rgba(41, 24, 15, 0.62);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.verdict-facts strong {
+  margin-top: 0.18rem;
+  color: #180d06;
+  font-size: 1.02rem;
+  line-height: 1;
+}
+
+.verdict-summary {
+  margin: 0.58rem 0 0;
+  color: rgba(25, 13, 6, 0.86);
+  font-size: 0.92rem;
+  line-height: 1.25;
+}
+
+.verdict-details {
+  margin-top: 0.48rem;
+  border-top: 1px solid rgba(41, 24, 15, 0.28);
+}
+
+.verdict-details summary {
+  min-height: 2.75rem;
+  padding: 0.55rem 0 0.35rem;
+  cursor: pointer;
+  color: rgba(41, 24, 15, 0.76);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.verdict-details .verdict-breakdown {
+  grid-template-columns: minmax(0, 1.35fr) minmax(10rem, 0.85fr);
+  margin-top: 0.2rem;
+  border-color: rgba(41, 24, 15, 0.24);
+  background: rgba(255, 255, 255, 0.11);
+}
+
+.verdict-details .verdict-cause span {
+  color: rgba(91, 22, 31, 0.7);
+  font-size: 0.62rem;
+}
+
+.verdict-details .verdict-cause p {
+  color: rgba(41, 24, 15, 0.82);
+  font-family: var(--serif);
+  font-size: 0.86rem;
+  line-height: 1.24;
+}
+
+.verdict-details .verdict-cause .player-cause {
+  color: rgba(91, 22, 31, 0.88);
+  font-weight: 700;
+}
+
+.verdict-details .verdict-reactions q {
+  color: rgba(41, 24, 15, 0.78);
+  font-size: 0.78rem;
+  white-space: normal;
+}
+
+.verdict-details .verdict-reactions b {
+  color: rgba(91, 22, 31, 0.84);
+  font-size: 0.62rem;
+}
+
+.practice-bid-table {
+  margin-top: 0.45rem;
+  border: 1px solid rgba(41, 24, 15, 0.24);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+}
+
+.practice-bid-table div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.28rem 0.44rem;
+  border-bottom: 1px dotted rgba(41, 24, 15, 0.24);
+}
+
+.practice-bid-table div:last-child {
+  border-bottom: 0;
+}
+
+.practice-bid-table .is-winner {
+  color: #4c2d00;
+  background: rgba(255, 210, 9, 0.16);
+  font-weight: 700;
+}
+
+.verdict-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.58rem;
+}
+
+.verdict-document .wax-button {
+  box-shadow: 0 0.32rem 0.55rem rgba(0, 0, 0, 0.24), inset 0 -0.22rem 0.4rem rgba(79, 48, 0, 0.2);
+}
+
+.verdict-document .perfect-reaction {
+  color: rgba(41, 24, 15, 0.78);
+  font-size: 0.84rem;
+}
+
+.verdict-document .perfect-reaction b {
+  color: rgba(91, 22, 31, 0.84);
+  font-size: 0.62rem;
+}
+
+/* Tablet evidence retains bottom-sheet movement. */
+@media (max-width: 1100px) {
+  .evidence-ledger {
+    transform: translateY(calc(100% + 7rem));
+  }
+
+  .evidence-ledger.is-open {
+    transform: translateY(0);
+  }
+}
+
+/* Mobile is an opponent rail, one focal table object, and an intentional sheet. */
+@media (max-width: 700px) {
+  .stage-topline {
+    right: max(0.55rem, env(safe-area-inset-right));
+    left: max(0.55rem, env(safe-area-inset-left));
+    gap: 0.5rem;
+  }
+
+  .brand {
+    gap: 0.46rem;
+  }
+
+  .brand-mark {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1.08rem;
+  }
+
+  .brand strong {
+    font-size: 0.72rem;
+  }
+
+  .brand small {
+    display: none;
+  }
+
+  .chain-pill,
+  .contract-seal {
+    min-height: 2rem;
+    font-size: 0.6rem;
+  }
+
+  .opponent-row {
+    top: calc(max(0.7rem, env(safe-area-inset-top)) + 3.25rem);
+    right: 0.5rem;
+    left: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.34rem;
+  }
+
+  .opponent {
+    display: grid;
+    width: auto;
+    grid-template-columns: 2.55rem minmax(0, 1fr);
+    align-items: center;
+    text-align: left;
+    filter: none;
+  }
+
+  .opponent-1 {
+    transform: none;
+  }
+
+  .mask-frame {
+    width: 2.55rem;
+    height: 2.9rem;
+    border-radius: 46% 54% 44% 56% / 56% 52% 48% 44%;
+  }
+
+  .opponent figcaption {
+    width: auto;
+    min-height: 2.8rem;
+    margin: 0;
+    padding: 0.32rem 0.34rem;
+  }
+
+  .opponent strong {
+    overflow: visible;
+    font-size: 0.68rem;
+    line-height: 1;
+    white-space: normal;
+  }
+
+  .opponent span {
+    overflow: visible;
+    margin-top: 0.16rem;
+    font-size: 0.58rem;
+    line-height: 1.08;
+    white-space: normal;
+  }
+
+  .opponent-action,
+  .behavior-slip {
+    display: none;
+  }
+
+  .focus-chair .auction-scene {
+    transform: scale(1.015);
+  }
+
+  .focus-envelope .auction-scene {
+    transform: scale(1.02);
+  }
+
+  .focus-verdict .auction-scene {
+    transform: scale(1.01);
+  }
+
+  .table-space {
+    top: 31%;
+    width: 100vw;
+    height: 39vh;
+  }
+
+  .table-rim {
+    inset: 13% -12% 5%;
+  }
+
+  .table-felt {
+    inset: 19% -5% 12%;
+  }
+
+  .lot-tag {
+    top: 42%;
+    width: min(19rem, 86vw);
+    grid-template-columns: 2.35rem minmax(0, 1fr);
+    gap: 0.5rem;
+    padding: 0.5rem 0.58rem 0.56rem;
+  }
+
+  .lot-glyph {
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: 1rem !important;
+  }
+
+  .lot-copy > span,
+  .lot-copy > em {
+    font-size: 0.6rem;
+  }
+
+  .lot-copy > strong {
+    font-size: 0.92rem;
+  }
+
+  .lot-note {
+    font-size: 0.72rem;
+    -webkit-line-clamp: 2;
+  }
+
+  .commission-card {
+    display: none;
+  }
+
+  .seat-place {
+    width: 5.15rem;
+  }
+
+  .seat-0 { left: 13%; top: 34%; }
+  .seat-1 { left: 50%; top: 17%; }
+  .seat-2 { left: 87%; top: 34%; }
+  .seat-3 { left: 50%; top: 84%; }
+
+  .chair-invitation {
+    width: 4.9rem;
+    height: 5.5rem;
+  }
+
+  .chair-label {
+    max-width: 5.4rem;
+    font-size: 0.58rem;
+  }
+
+  .action-dock {
+    bottom: max(0.45rem, env(safe-area-inset-bottom));
+    width: calc(100% - 0.75rem);
+    max-height: 52dvh;
+    padding: 0.58rem 0.62rem 0.54rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 1rem 0.52rem 0.9rem 0.56rem;
+    scrollbar-width: thin;
+  }
+
+  .dock-inner::before {
+    display: block;
+    width: 2.8rem;
+    height: 0.22rem;
+    margin: 0 auto 0.48rem;
+    content: '';
+    border-radius: 999px;
+    background: rgba(234, 219, 184, 0.28);
+  }
+
+  .dock-copy strong {
+    font-size: 1.18rem;
+  }
+
+  .dock-copy em {
+    font-size: 0.84rem;
+  }
+
+  .entry-actions {
+    align-items: stretch;
+  }
+
+  .entry-actions .wax-button {
+    flex: 1 1 44%;
+  }
+
+  .commission-inline {
+    grid-template-columns: 1fr;
+    gap: 0.18rem;
+    padding: 0.48rem 0.56rem;
+  }
+
+  .commission-inline strong {
+    font-size: 0.92rem;
+  }
+
+  .commission-inline em {
+    text-align: left;
+  }
+
+  .dock-main.committal {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .commit-sentence {
+    flex: 1 1 100%;
+    justify-content: space-between;
+    font-size: 1.04rem;
+  }
+
+  .bid-blank input {
+    width: 4.4rem;
+  }
+
+  .dock-main.committal .wax-button {
+    flex: 1 1 auto;
+  }
+
+  .paper-warning {
+    font-size: 0.78rem;
+  }
+
+  .verdict-document {
+    padding: 0.62rem 0.62rem 0.66rem;
+  }
+
+  .verdict-document-head {
+    display: block;
+    padding-bottom: 0.44rem;
+  }
+
+  .verdict-document-head strong {
+    display: block;
+    margin-top: 0.16rem;
+    font-size: 1.28rem;
+    text-align: left;
+  }
+
+  .verdict-body-grid {
+    grid-template-columns: 1fr;
+    gap: 0.48rem;
+    margin-top: 0.5rem;
+  }
+
+  .verdict-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 0;
+    padding: 0.48rem 0.56rem;
+    text-align: left;
+  }
+
+  .verdict-hero strong {
+    margin: 0;
+    font-size: 1.9rem;
+    text-align: right;
+  }
+
+  .verdict-hero em {
+    grid-column: 1 / -1;
+    margin-top: 0.12rem;
+  }
+
+  .verdict-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .verdict-facts div {
+    min-height: 3.8rem;
+    padding: 0.4rem 0.38rem;
+  }
+
+  .verdict-facts span {
+    font-size: 0.55rem;
+  }
+
+  .verdict-facts strong {
+    font-size: 0.86rem;
+  }
+
+  .verdict-summary {
+    font-size: 0.84rem;
+  }
+
+  .verdict-details .verdict-breakdown {
+    grid-template-columns: 1fr;
+  }
+
+  .verdict-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.42rem;
+  }
+
+  .verdict-actions .wax-button {
+    width: 100%;
+    padding-right: 0.45rem;
+    padding-left: 0.45rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .opponent {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+  }
+
+  .mask-frame {
+    width: 2.25rem;
+    height: 2.55rem;
+  }
+
+  .opponent strong {
+    font-size: 0.62rem;
+  }
+
+  .opponent span {
+    font-size: 0.54rem;
+  }
+
+  .lot-copy > strong {
+    font-size: 0.86rem;
+  }
+
+  .verdict-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-height: 640px) and (min-width: 701px) {
+  .commission-card {
+    width: 11.5rem;
+    padding: 0.52rem 0.62rem 0.58rem;
+  }
+
+  .commission-card p {
+    font-size: 0.76rem;
+  }
+
+  .verdict-document {
+    padding-top: 0.58rem;
+    padding-bottom: 0.58rem;
+  }
+
+  .verdict-hero,
+  .verdict-facts div {
+    min-height: 4.4rem;
+  }
+}
+
+/* Lens iteration: keep the commission visible above the sheet and compact verdicts. */
+.commission-card {
+  top: 52%;
+  left: 24%;
+}
+
+.verdict-hero,
+.verdict-facts div {
+  min-height: 4.8rem;
+}
+
+@media (min-width: 701px) {
+  .verdict-details summary {
+    padding-right: min(24rem, 48%);
+  }
+
+  .verdict-actions {
+    position: relative;
+    z-index: 2;
+    margin-top: -2.75rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .commit-sentence {
+    justify-content: center;
+  }
+
+  .verdict-actions .wax-button:disabled {
+    min-height: 2.35rem;
+    font-size: 0.62rem;
+    opacity: 0.72;
+  }
+}
+
+/* Small phones: preserve the table by keeping the action sheet compact. */
+@media (max-width: 700px) {
+  .dock-main.committal .wax-button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-right: 0.42rem;
+    padding-left: 0.42rem;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 700px) {
+  .dock-note {
+    display: none;
+  }
+
+  .action-dock {
+    max-height: 48dvh;
+  }
+
+  .paper-warning {
+    margin-top: 0.34rem;
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.74rem;
+  }
+}
+
+/* Preserve the complete verdict action row on small phones. */
+@media (max-width: 700px) {
+  .verdict-hero {
+    min-height: 0;
+  }
+
+  .verdict-facts div {
+    min-height: 3.15rem;
+  }
+}
+
+@media (min-width: 341px) and (max-width: 700px) {
+  .verdict-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Compact the verdict document without dropping below the readable type floor. */
+@media (max-width: 700px) {
+  .action-dock:has(.verdict-document) {
+    max-height: 50dvh;
+  }
+
+  .verdict-document {
+    padding: 0.5rem 0.52rem 0.56rem;
+  }
+
+  .verdict-document-head {
+    padding-bottom: 0.3rem;
+  }
+
+  .verdict-document-head strong {
+    font-size: 1.16rem;
+  }
+
+  .verdict-document-head span {
+    font-size: 0.6rem;
+  }
+
+  .verdict-body-grid {
+    gap: 0.34rem;
+    margin-top: 0.38rem;
+  }
+
+  .verdict-hero {
+    padding: 0.34rem 0.48rem;
+  }
+
+  .verdict-hero strong {
+    font-size: 1.58rem;
+  }
+
+  .verdict-hero em {
+    display: none;
+  }
+
+  .verdict-facts div {
+    min-height: 2.65rem;
+    padding: 0.28rem 0.3rem;
+  }
+
+  .verdict-facts strong {
+    margin-top: 0.1rem;
+  }
+
+  .verdict-summary {
+    margin-top: 0.42rem;
+    font-size: 0.8rem;
+    line-height: 1.18;
+  }
+
+  .verdict-details summary {
+    min-height: 2.35rem;
+    padding-top: 0.42rem;
+  }
+
+  .verdict-actions {
+    margin-top: 0.42rem;
+  }
+}
+
+/* Generated catalogue plates keep the lot card narrative but visually consistent. */
+.lot-tag {
+  grid-template-columns: 3.45rem minmax(0, 1fr);
+}
+
+.lot-glyph {
+  width: 3.15rem;
+  height: 3.15rem;
+  overflow: hidden;
+  padding: 0;
+  background: #eadbb8;
+}
+
+.lot-glyph img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: sepia(0.18) contrast(0.96);
+}
+
+@media (max-width: 700px) {
+  .lot-tag {
+    grid-template-columns: 2.9rem minmax(0, 1fr);
+  }
+
+  .lot-glyph {
+    width: 2.6rem;
+    height: 2.6rem;
+  }
+}
+
+/* The catalogue card is the focal object and should not be eaten by envelope edges. */
+.lot-tag {
+  z-index: 24;
+}
+
+/* Open evidence becomes the focal document, above the action sheet. */
+.evidence-ledger.is-open {
+  z-index: 70;
+}
+
+/* Keep secondary controls inside the 44px touch floor. */
+.ledger-toggle,
+.ledger-close,
+.contract-seal {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+}
+
+/* User-directed focal inspection: tap a mask or catalogue card, and the lens moves. */
+.opponent {
+  pointer-events: auto;
+  transition: opacity 420ms ease, filter 420ms ease;
+}
+
+.inspect-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.inspect-hit:focus-visible {
+  outline: 2px solid var(--zama);
+  outline-offset: 4px;
+}
+
+.focus-opponent-0 .auction-scene {
+  transform: scale(1.11);
+  transform-origin: 18% 22%;
+}
+
+.focus-opponent-1 .auction-scene {
+  transform: scale(1.12);
+  transform-origin: 50% 19%;
+}
+
+.focus-opponent-2 .auction-scene {
+  transform: scale(1.11);
+  transform-origin: 82% 22%;
+}
+
+.focus-lot .auction-scene {
+  transform: scale(1.07);
+  transform-origin: 50% 43%;
+}
+
+.focus-opponent-0 .opponent:not(.opponent-0),
+.focus-opponent-1 .opponent:not(.opponent-1),
+.focus-opponent-2 .opponent:not(.opponent-2) {
+  filter: saturate(0.8) brightness(0.9);
+}
+
+.focus-opponent-0 .lot-tag,
+.focus-opponent-1 .lot-tag,
+.focus-opponent-2 .lot-tag,
+.focus-opponent-0 .seat-place,
+.focus-opponent-1 .seat-place,
+.focus-opponent-2 .seat-place,
+.focus-opponent-0 .commission-card,
+.focus-opponent-1 .commission-card,
+.focus-opponent-2 .commission-card {
+  filter: saturate(0.85) brightness(0.92);
+}
+
+.focus-lot .opponent-row,
+.focus-lot .seat-place,
+.focus-lot .commission-card {
+  filter: saturate(0.85) brightness(0.92);
+}
+
+.focus-lot .lot-tag {
+  box-shadow:
+    0 1.1rem 1.8rem rgba(0, 0, 0, 0.52),
+    0 0 1.6rem rgba(242, 196, 109, 0.18),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.inspect-card {
+  position: fixed;
+  bottom: calc(var(--dock-height, 6rem) + 1.1rem + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 54;
+  width: min(25rem, calc(100% - 2rem));
+  padding: 0.78rem 0.9rem 0.82rem;
+  border-radius: 0.24rem 0.68rem 0.24rem 0.62rem;
+  transform: translateX(-50%) rotate(-0.8deg);
+}
+
+.inspect-card strong {
+  display: block;
+  margin-top: 0.2rem;
+  padding-right: 2.4rem;
+  font-size: clamp(1.28rem, 2vw, 1.58rem);
+  line-height: 1;
+}
+
+.inspect-card q {
+  display: block;
+  margin-top: 0.38rem;
+  color: rgba(91, 22, 31, 0.86);
+  font-size: 0.94rem;
+  font-style: italic;
+}
+
+.inspect-card p {
+  margin: 0.42rem 0 0;
+  color: rgba(25, 13, 6, 0.86);
+  font-size: 0.92rem;
+  line-height: 1.24;
+}
+
+.inspect-card em {
+  display: block;
+  margin-top: 0.48rem;
+  color: rgba(41, 24, 15, 0.68);
+  font-size: 0.78rem;
+  font-style: italic;
+  line-height: 1.2;
+}
+
+.inspect-close {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid rgba(41, 24, 15, 0.32);
+  border-radius: 50%;
+  color: var(--paper-ink);
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+
+.inspect-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  margin-top: 0.54rem;
+  border: 1px solid rgba(41, 24, 15, 0.24);
+  border-radius: 0.2rem 0.45rem 0.2rem 0.42rem;
+  background: rgba(41, 24, 15, 0.22);
+}
+
+.inspect-facts div {
+  min-width: 0;
+  padding: 0.4rem 0.48rem;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.inspect-facts span,
+.inspect-facts strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.inspect-facts span {
+  color: rgba(41, 24, 15, 0.58);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.inspect-facts strong {
+  margin-top: 0.14rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 700px) {
+  .focus-opponent-0 .auction-scene,
+  .focus-opponent-1 .auction-scene,
+  .focus-opponent-2 .auction-scene {
+    transform: scale(1.035);
+  }
+
+  .focus-lot .auction-scene {
+    transform: scale(1.025);
+  }
+
+  .inspect-card {
+    width: calc(100% - 1rem);
+    padding: 0.66rem 0.7rem 0.7rem;
+  }
+
+  .inspect-card strong {
+    font-size: 1.22rem;
+  }
+
+  .inspect-card p {
+    font-size: 0.84rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .inspect-facts strong {
+    overflow: visible;
+    font-size: 0.8rem;
+    line-height: 1.05;
+    white-space: normal;
+  }
+}
+
+.inspect-object-art {
+  float: right;
+  width: 4.8rem;
+  height: 4.8rem;
+  margin: 0 0 0.45rem 0.65rem;
+  object-fit: cover;
+  border: 1px solid rgba(68, 40, 18, 0.38);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  filter: sepia(0.16) contrast(0.96);
+}
+
+.inspect-object-art.is-portrait {
+  object-position: center 22%;
+  filter: saturate(0.82) contrast(1.02) sepia(0.08);
+}
+
+@media (max-width: 700px) {
+  .inspect-object-art {
+    width: 3.8rem;
+    height: 3.8rem;
+  }
+}
+
+/* Mobile opponent reads are gameplay information, not decoration. */
+@media (max-width: 700px) {
+  .opponent strong {
+    font-size: 0.7rem;
+  }
+
+  .opponent span {
+    font-size: 0.68rem;
+    line-height: 1.05;
+  }
+
+  .dock-copy em {
+    font-size: 0.88rem;
+  }
+}
+
+/* While proof is foregrounded, duplicate bid badges behind the ledger are visual noise. */
+.focus-proof .opened-bid,
+.focus-proof .winner-ribbon {
+  visibility: hidden;
+}
+
+/* ============================================================
+   Directed Table P0 — typography and contrast floors.
+   Floors apply everywhere; larger targets are mobile-scoped.
+   Gameplay text is never dimmed, rotated, or filtered.
+   ============================================================ */
+
+/* Fact / metadata labels: minimum 14px over parchment. */
+.verdict-facts span,
+.lot-copy > span,
+.lot-copy > em,
+.ledger-lot em {
+  font-size: max(0.875rem, 14px);
+  line-height: 1.4;
+  color: rgba(41, 24, 15, 0.82);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Verdict figures and lot titles. */
+.verdict-facts strong {
+  font-size: max(1.15rem, 18px);
+}
+
+.lot-copy > strong {
+  font-size: max(1.15rem, 18px);
+}
+
+/* Verdict explanation: 16-18px, comfortable line height. */
+.verdict-summary {
+  font-size: max(1.05rem, 17px);
+  line-height: 1.45;
+}
+
+/* Commission letter: 18-20px headline, 16px+ body. */
+.commission-card strong {
+  font-size: max(1.25rem, 20px);
+  line-height: 1.15;
+}
+
+.commission-card p {
+  font-size: max(1.05rem, 17px);
+  line-height: 1.4;
+}
+
+/* Opponent names and behavior: 15-16px. */
+.opponent strong {
+  font-size: max(0.95rem, 15px);
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.2;
+}
+
+.opponent span {
+  font-size: max(0.9rem, 14px);
+  line-height: 1.35;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Primary controls: 15px+, generous touch targets. */
+.wax-button {
+  min-height: 3rem;
+  font-size: max(0.95rem, 15px);
+}
+
+.dock-note {
+  font-size: max(0.9rem, 14px);
+  line-height: 1.4;
+}
+
+@media (max-width: 700px) {
+  /* Fact labels must read in full, not truncate. */
+  .verdict-facts span,
+  .verdict-facts strong {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .verdict-facts div {
+    min-height: 4.4rem;
+  }
+
+  /* Opponent behavior needs room at 14px; on phones the review mock keeps
+     rest-state opponents as name chips and behavior lives in inspection. */
+  .opponent span {
+    display: none;
+  }
+
+  .opponent strong {
+    font-size: max(0.9rem, 14px);
+    line-height: 1.2;
+  }
+
+  .opponent {
+    width: clamp(5.4rem, 26vw, 7rem);
+  }
+
+  /* Lot metadata must read in full. */
+  .lot-copy > span,
+  .lot-copy > em {
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  /* The bid is the central interaction: 32px tabular figures. */
+  .bid-blank input {
+    width: 6rem;
+    min-height: 3.2rem;
+    font-size: 2rem;
+  }
+
+  /* Commission and verdict explanation at the upper target band. */
+  .commission-card strong {
+    font-size: 1.35rem;
+  }
+
+  .verdict-summary {
+    font-size: 1.1rem;
+  }
+
+  .verdict-facts strong {
+    font-size: 1.25rem;
+  }
+}
+
+/* ============================================================
+   Directed Table P1 — the lot is the star; scenery recedes.
+   ============================================================ */
+
+/* The illustrated artifact becomes the dominant object on the table.
+   The lot-tag keeps its position logic; the art panel sits above it. */
+.lot-tag {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 0.4rem;
+}
+
+.lot-tag .lot-art {
+  display: block;
+  width: clamp(7.5rem, 16vw, 11rem);
+  aspect-ratio: 1;
+  border: 1px solid rgba(68, 40, 18, 0.5);
+  border-radius: 0.35rem;
+  overflow: hidden;
+  box-shadow:
+    0 1.1rem 2rem rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  background: #1a1208;
+}
+
+.lot-tag .lot-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* The lion and room are architecture, not the main character. */
+.backdrop-wide {
+  filter: brightness(0.62) saturate(0.82);
+}
+
+.stage-shade {
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.42) 78%);
+}
+
+/* Object-led focus: the focal object lifts, the scene holds still.
+   No more whole-scene camera scaling. */
+.focus-chair .auction-scene,
+.focus-envelope .auction-scene,
+.focus-verdict .auction-scene,
+.focus-lot .auction-scene,
+.focus-opponent-0 .auction-scene,
+.focus-opponent-1 .auction-scene,
+.focus-opponent-2 .auction-scene {
+  transform: none;
+}
+
+.focus-lot .lot-tag {
+  z-index: 20;
+  box-shadow:
+    0 1.6rem 2.6rem rgba(0, 0, 0, 0.55),
+    0 0 0 2px rgba(255, 210, 9, 0.4),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.focus-chair .seat-3 .chair-invitation .chair-back {
+  box-shadow:
+    0 0 0 2px rgba(255, 210, 9, 0.55),
+    0 1.2rem 2rem rgba(0, 0, 0, 0.5);
+}
+
+.focus-opponent-0 .opponent-0,
+.focus-opponent-1 .opponent-1,
+.focus-opponent-2 .opponent-2 {
+  z-index: 20;
+}
+
+@media (max-width: 700px) {
+  /* Chair invitation must clear the dock. */
+  .seat-3 {
+    top: 66%;
+  }
+
+  .lot-tag .lot-art {
+    width: clamp(9rem, 44vw, 12rem);
+  }
+}
+
+/* The bid blank is a pen line, not a spreadsheet cell: no spinbox chrome. */
+.bid-blank input::-webkit-outer-spin-button,
+.bid-blank input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.bid-blank input {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* ============================================================
+   Directed Table P1b — mobile vertical zones.
+   Opponent reads on top, the artifact below them, the envelope
+   row visible on the felt beneath it, dock last. The card no
+   longer swallows the table.
+   ============================================================ */
+@media (max-width: 700px) {
+  .opponent-row {
+    z-index: 24;
+  }
+
+  .lot-tag {
+    top: 18%;
+    width: min(15.5rem, 64vw);
+    padding: 0.5rem 0.6rem 0.56rem;
+  }
+
+  .lot-tag .lot-art {
+    width: clamp(6rem, 28vw, 8rem);
+  }
+
+  /* Provenance is one sentence; let it wrap in full rather than clamp. */
+  .lot-note {
+    -webkit-line-clamp: unset;
+    display: block;
+    overflow: visible;
+  }
+
+  /* All four seats read as one row across the felt, below the artifact. */
+  .seat-0 { left: 13%; top: 72%; }
+  .seat-1 { left: 38%; top: 72%; }
+  .seat-2 { left: 63%; top: 72%; }
+  .seat-3 { left: 88%; top: 72%; }
+
+  .seat-place {
+    width: 4.6rem;
+  }
+}
+
+/* The close control must win hit-testing over the floated portrait. */
+.inspect-close {
+  z-index: 3;
+  background: rgba(238, 221, 182, 0.92);
+}
+
+.inspect-object-art {
+  margin-top: 1.6rem;
+}
+
+/* ============================================================
+   Directed Table P1c — hit-area and collision repairs.
+   ============================================================ */
+
+/* The negative-margin compaction pulled the verdict actions over the
+   "why this happened" row: the full-width action row intercepted the
+   summary's clicks when closed and overlapped the breakdown when open.
+   Actions return to their own row, in flow, always clear of content. */
+@media (min-width: 701px) {
+  .verdict-actions {
+    margin-top: 0.58rem;
+  }
+
+  .verdict-details summary {
+    padding-right: 0;
+  }
+}
+
+/* When the dock already carries the bid input, the chair invitation is a
+   duplicate action half-hidden behind the lot card. The player's seat
+   stays quiet until an envelope rests on it. */
+.seal-stage:has([data-bid-input]) .chair-invitation {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The commission letter belongs on the felt at the player's left hand,
+   not pinned beneath the catalogue card it was illegible behind. */
+.commission-card {
+  top: 74%;
+  left: 15%;
+  z-index: 14;
+}
+
+@media (max-width: 700px) {
+  /* Tighten the envelope row so the fourth seat clears the viewport edge. */
+  .seat-0 { left: 12%; }
+  .seat-1 { left: 37%; }
+  .seat-2 { left: 62%; }
+  .seat-3 { left: 85%; }
+}
+
+/* P1d — final readability floor for the decision-critical number,
+   and the commission letter clears the dock. */
+.commission-inline strong {
+  font-size: max(1.06rem, 17px);
+}
+
+.commission-card {
+  top: 66%;
+}
+
+/* ============================================================
+   The sealing choreography — motion that communicates state.
+   Paper folds, wax presses, seals break. Every phase is tied to
+   a real state transition in game logic or on chain.
+   ============================================================ */
+
+.seal-ritual {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0.18), rgba(4, 1, 1, 0.78) 82%);
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.seal-ritual.is-live {
+  opacity: 1;
+  transition: opacity 240ms ease;
+}
+
+.seal-ritual.is-gone {
+  opacity: 0;
+}
+
+.ritual-stage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  perspective: 900px;
+}
+
+/* ----- the written paper ----- */
+.ritual-paper {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  width: min(13.5rem, 58vw);
+  aspect-ratio: 0.82;
+  place-items: center;
+  padding: 1rem;
+  border: 1px solid rgba(68, 40, 18, 0.5);
+  border-radius: 0.2rem 0.5rem 0.18rem 0.46rem;
+  color: var(--paper-ink);
+  background:
+    linear-gradient(96deg, rgba(95, 65, 28, 0.12), transparent 22%, transparent 78%, rgba(95, 65, 28, 0.1)),
+    linear-gradient(180deg, #f2e3bc, #d9c491);
+  box-shadow: 0 1.6rem 3rem rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  transform: translateY(38vh) rotate(-4deg) scale(0.86);
+  opacity: 0;
+  transition:
+    transform 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 320ms ease;
+}
+
+.is-live .ritual-paper {
+  transform: translateY(0) rotate(-1.5deg) scale(1);
+  opacity: 1;
+}
+
+.is-folded .ritual-paper,
+.is-pre-folded .ritual-paper {
+  transform: translateY(0.9rem) rotateX(-86deg) scale(0.72);
+  transform-origin: center 88%;
+  opacity: 0;
+  transition:
+    transform 460ms cubic-bezier(0.55, 0, 0.8, 0.4),
+    opacity 300ms ease 120ms;
+}
+
+.is-pre-folded .ritual-paper {
+  display: none;
+}
+
+.ritual-bid {
+  color: #180d06;
+  font-family: var(--serif);
+  font-size: clamp(3.2rem, 14vw, 4.6rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.ritual-bid small {
+  margin-left: 0.1em;
+  font-size: 0.42em;
+  font-weight: 500;
+}
+
+.ritual-bid b {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.ritual-paper-lines {
+  position: absolute;
+  right: 18%;
+  bottom: 20%;
+  left: 18%;
+  height: 22%;
+  opacity: 0.5;
+  background: repeating-linear-gradient(180deg, transparent 0 0.5rem, rgba(41, 24, 15, 0.3) 0.5rem calc(0.5rem + 1px));
+}
+
+/* ----- the envelope ----- */
+.ritual-envelope {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: 50%;
+  width: min(15rem, 62vw);
+  aspect-ratio: 1.55;
+  border: 1px solid rgba(80, 45, 20, 0.5);
+  border-radius: 0.22rem 0.42rem 0.28rem 0.36rem;
+  background:
+    linear-gradient(112deg, rgba(255, 255, 255, 0.16), transparent 38%),
+    linear-gradient(180deg, #e8d9b7, #c7b37f 68%, #a98e5a);
+  box-shadow:
+    0 1.1rem 1.5rem rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 -0.75rem 1rem rgba(96, 55, 20, 0.2);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.6);
+  transition:
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 300ms ease;
+}
+
+.ritual-envelope .envelope-flap {
+  transition: transform 480ms cubic-bezier(0.5, 0, 0.3, 1);
+  transform-origin: top center;
+}
+
+.is-folded .ritual-envelope {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.is-waxing .ritual-envelope {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* the wax stamp */
+.ritual-envelope .wax-seal {
+  width: clamp(2.6rem, 11vw, 3.4rem);
+  height: clamp(2.6rem, 11vw, 3.4rem);
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(1.7);
+}
+
+.ritual-envelope .wax-seal i {
+  font-style: normal;
+}
+
+.ritual-envelope .wax-seal.is-pendant {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(0.92);
+  animation: wax-pendant 1.15s ease-in-out infinite;
+}
+
+@keyframes wax-pendant {
+  0%, 100% { box-shadow: 0 0.28rem 0.48rem rgba(0, 0, 0, 0.42), 0 0 0.6rem rgba(255, 210, 9, 0.12), inset 0 -0.28rem 0.45rem rgba(0, 0, 0, 0.34); }
+  50% { box-shadow: 0 0.28rem 0.48rem rgba(0, 0, 0, 0.42), 0 0 1.6rem rgba(255, 210, 9, 0.5), inset 0 -0.28rem 0.45rem rgba(0, 0, 0, 0.34); }
+}
+
+.is-waxed .ritual-envelope .wax-seal,
+.ritual-envelope .wax-seal.is-waxed {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(1);
+  transition:
+    transform 300ms cubic-bezier(0.2, 1.35, 0.42, 1),
+    opacity 180ms ease;
+}
+
+/* the flight to the player's seat */
+.is-flown .ritual-envelope {
+  transform: translate(calc(-50% + var(--fly-x, 0px)), calc(-50% + var(--fly-y, 30vh))) scale(0.34);
+  opacity: 0;
+  transition:
+    transform 680ms cubic-bezier(0.45, 0, 0.55, 1),
+    opacity 420ms ease 260ms;
+}
+
+.is-flown .ritual-paper,
+.is-flown .ritual-caption {
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+
+.is-gone .ritual-envelope {
+  opacity: 0;
+}
+
+/* cipher strips inside the ritual envelope reuse the table styling */
+.ritual-envelope .cipher-strip {
+  font-size: 0.72rem;
+}
+
+/* ----- captions ----- */
+.ritual-caption {
+  position: absolute;
+  bottom: -3.4rem;
+  left: 50%;
+  width: max-content;
+  max-width: 82vw;
+  color: rgba(234, 219, 184, 0.72);
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-style: italic;
+  text-align: center;
+  transform: translateX(-50%);
+  white-space: normal;
+}
+
+/* ----- the opening ----- */
+.opening-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.7rem, 3vw, 1.6rem);
+  max-width: 92vw;
+}
+
+.opening-envelope {
+  position: relative;
+  width: min(10.5rem, 40vw);
+  opacity: 0;
+  transform: translateY(2.2rem);
+  transition:
+    transform 500ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 340ms ease;
+}
+
+.opening-envelope .ritual-envelope {
+  position: relative;
+  top: auto;
+  left: auto;
+  width: 100%;
+  opacity: 1;
+  transform: none;
+}
+
+.opening-envelope .ritual-envelope .wax-seal {
+  opacity: 1;
+  transform: translate(-50%, -50%) rotate(-8deg) scale(1);
+}
+
+.is-live .opening-envelope {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.is-live .opening-envelope:nth-child(2) { transition-delay: 90ms; }
+.is-live .opening-envelope:nth-child(3) { transition-delay: 180ms; }
+.is-live .opening-envelope:nth-child(4) { transition-delay: 270ms; }
+
+.opening-name {
+  display: block;
+  margin-top: 0.42rem;
+  color: rgba(234, 219, 184, 0.82);
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+/* the crack: wax implodes, a light ring flashes, the flap opens */
+.opening-envelope.is-cracked .wax-seal {
+  opacity: 0 !important;
+  transform: translate(-50%, -50%) rotate(24deg) scale(0.3) !important;
+  transition:
+    transform 320ms cubic-bezier(0.55, 0, 0.9, 0.4),
+    opacity 220ms ease !important;
+}
+
+.opening-envelope.is-cracked::after {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 1rem;
+  height: 1rem;
+  content: '';
+  border: 2px solid rgba(255, 210, 9, 0.8);
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.4);
+  opacity: 0;
+  animation: crack-flash 480ms ease-out;
+}
+
+@keyframes crack-flash {
+  0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.4); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(3.2); }
+}
+
+.opening-envelope.is-cracked .envelope-flap {
+  transform: rotateX(-152deg);
+  transition: transform 520ms cubic-bezier(0.5, 0, 0.3, 1) 140ms;
+}
+
+/* losers in the perfect-seal room never open */
+.opening-envelope.stays-sealed {
+  filter: saturate(0.6) brightness(0.72);
+}
+
+.is-priced .opening-envelope.stays-sealed {
+  transform: translateY(0.6rem) scale(0.94);
+  opacity: 0.55;
+  transition: all 500ms ease;
+}
+
+/* the revealed number/name rises out of the opened envelope */
+.opening-bid {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  z-index: 5;
+  color: var(--zama);
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 6vw, 2.1rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0.2rem 0.7rem rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  transform: translate(-50%, 0.6rem);
+  transition:
+    transform 520ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 300ms ease;
+  white-space: nowrap;
+}
+
+.opening-bid.is-up {
+  opacity: 1;
+  transform: translate(-50%, -1.4rem);
+}
+
+/* the price materializes */
+.opening-price {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  transform: translateX(-50%) translateY(1rem);
+  opacity: 0;
+  transition:
+    transform 560ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 380ms ease;
+}
+
+.opening-price span {
+  color: rgba(234, 219, 184, 0.66);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.opening-price strong {
+  color: var(--zama);
+  font-family: var(--serif);
+  font-size: clamp(2.6rem, 10vw, 4rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  text-shadow: 0 0.3rem 1.2rem rgba(0, 0, 0, 0.8);
+}
+
+.is-priced .opening-price {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* reduced motion: the ceremony becomes a quiet crossfade */
+@media (prefers-reduced-motion: reduce) {
+  .seal-ritual,
+  .ritual-paper,
+  .ritual-envelope,
+  .opening-envelope,
+  .opening-bid,
+  .opening-price,
+  .ritual-envelope .wax-seal,
+  .opening-envelope.is-cracked .wax-seal {
+    transition-duration: 120ms !important;
+    animation: none !important;
+  }
+}
+
+/* -- P2b: the winner's envelope takes the light ------------------------- */
+.opening-envelope.is-champion .ritual-envelope {
+  border-color: rgba(216, 178, 95, 0.9);
+  box-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.6),
+    0 0 34px rgba(216, 178, 95, 0.42);
+  transition: box-shadow 0.5s ease, border-color 0.5s ease;
+}
+.opening-envelope.is-champion .opening-bid {
+  color: var(--wax);
+  text-shadow: 0 0 18px rgba(216, 178, 95, 0.65);
+}
+
+/* -- P3: playtest critique repairs --------------------------------------- */
+
+/* Money in body copy uses lining figures — old-style numerals read as
+   letters at small sizes ("80d" becoming "8od"). */
+.verdict-document,
+.verdict-summary,
+.verdict-hero,
+.verdict-facts,
+.commission-inline,
+.lot-copy,
+.bid-blank,
+.opened-bid,
+.opening-bid,
+.practice-bid-table,
+.evidence-ledger,
+.dock-copy,
+.commit-sentence {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* The bid input needs a visible field boundary — an underline alone does
+   not announce itself as editable, especially on touch screens. */
+.bid-blank input {
+  border: 1px solid rgba(216, 178, 95, 0.5);
+  border-radius: 6px;
+  background: rgba(20, 12, 8, 0.55);
+  padding: 0.35rem 0.6rem;
+  min-width: 4.2ch;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+.bid-blank input:focus-visible {
+  border-color: rgba(216, 178, 95, 0.95);
+  outline: 2px solid rgba(216, 178, 95, 0.35);
+  outline-offset: 1px;
+}
+
+/* The clerk's shorthand whisper: settles the curious without inviting decode. */
+.cipher-whisper {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: rgba(216, 178, 95, 0.34);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* Mobile opening ritual: smaller placards anchored above the verdict zone,
+   so the cascade never collides with the dock composition underneath. */
+@media (max-width: 480px) {
+  .ritual-opening .opening-row {
+    align-content: flex-start;
+    padding-top: 9vh;
+    gap: 0.55rem;
+  }
+  .opening-envelope .ritual-envelope {
+    width: min(7.6rem, 34vw);
+    height: calc(min(7.6rem, 34vw) * 0.68);
+  }
+  .opening-envelope .opening-bid {
+    font-size: 1.05rem;
+  }
+  .opening-envelope .opening-name {
+    font-size: 0.66rem;
+  }
+  .ritual-scrim {
+    opacity: 0.88;
+  }
+}
+
+/* Evening close composition */
+.commission-goal {
+  display: block;
+  font-size: 0.8rem;
+  color: rgba(216, 178, 95, 0.75);
+  font-style: italic;
+  margin-top: 0.15rem;
+}
+.verdict-document.evening-close .verdict-hero strong {
+  font-size: clamp(2.2rem, 8vw, 3.4rem);
+}
+.verdict-facts.evening-lots {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.verdict-facts.evening-lots div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+  font-size: 0.86rem;
+}
+.verdict-facts.evening-lots span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  flex: 1;
+}
+.patron-verdict {
+  font-style: italic;
+  opacity: 0.92;
+}
+.evening-teach {
+  font-size: 0.85rem;
+  color: rgba(216, 178, 95, 0.8);
+  border-top: 1px solid rgba(216, 178, 95, 0.22);
+  padding-top: 0.5rem;
+  margin-top: 0.25rem;
+}
+.cta-badge {
+  display: block;
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  margin-top: 0.1rem;
+}
+
+/* -- P3b: evening-close legibility + mobile compaction ------------------- */
+.evening-teach {
+  color: rgba(233, 209, 160, 0.92);
+}
+@media (max-width: 480px) {
+  .verdict-document.evening-close .verdict-hero strong {
+    font-size: 1.9rem;
+  }
+  .verdict-document.evening-close .verdict-document-head strong {
+    font-size: 1.05rem;
+  }
+  .verdict-document.evening-close .verdict-body-grid {
+    gap: 0.4rem;
+  }
+  .verdict-document.evening-close .verdict-hero em {
+    font-size: 0.72rem;
+  }
+  .verdict-document.evening-close .verdict-facts.evening-lots div {
+    font-size: 0.78rem;
+    padding: 0.1rem 0;
+  }
+  .verdict-document.evening-close .verdict-summary,
+  .verdict-document.evening-close .evening-teach {
+    font-size: 0.85rem;
+    margin: 0.25rem 0;
+  }
+  .verdict-document.evening-close {
+    padding: 0.6rem 0.8rem;
+  }
+  .verdict-document.evening-close .evening-teach {
+    display: none;
+  }
+  .verdict-document.evening-close .verdict-hero {
+    padding: 0.35rem 0.5rem;
+  }
+  .verdict-document.evening-close .patron-verdict {
+    font-size: 0.82rem;
+  }
+}
+
+/* Mobile evening close: actions pinned ahead of the narrative — the CTAs
+   are the point of the card, the prose can scroll. */
+@media (max-width: 480px) {
+  .verdict-document.evening-close {
+    display: flex;
+    flex-direction: column;
+  }
+  .verdict-document.evening-close .verdict-document-head { order: 1; }
+  .verdict-document.evening-close .verdict-body-grid { order: 2; }
+  .verdict-document.evening-close .verdict-actions { order: 3; margin: 0.4rem 0 0.2rem; }
+  .verdict-document.evening-close .verdict-summary { order: 4; }
+  .verdict-document.evening-close .patron-verdict { order: 5; }
+}
+
+@media (max-width: 480px) {
+  .verdict-document.evening-close { padding: 0.45rem 0.75rem; }
+  .verdict-document.evening-close .verdict-actions { margin: 0.2rem 0 0; }
+  .verdict-document.evening-close .verdict-document-head { margin-bottom: 0.25rem; }
+}
+
+@media (max-width: 480px) {
+  .cipher-whisper {
+    font-size: 0.52rem;
+    letter-spacing: 0.04em;
+    bottom: 3%;
+  }
+}
