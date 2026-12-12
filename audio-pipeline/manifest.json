@@ -1,10 +1,10 @@
 {
  "files": {
   "veridio-listened": {
-   "hash": "ea0ab7adf9f38e38",
+   "hash": "1e896d8b5762e894",
    "kind": "voice",
    "spec": {
-    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "voice": "7cOBG34AiHrAzs842Rdi",
     "text": "You listened to the object.",
     "char": "veridio"
    },
@@ -12,10 +12,10 @@
    "status": 200
   },
   "veridio-invoice": {
-   "hash": "01ef19473572eca7",
+   "hash": "e85851f8684bb35f",
    "kind": "voice",
    "spec": {
-    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "voice": "7cOBG34AiHrAzs842Rdi",
     "text": "Glory still receives an invoice.",
     "char": "veridio"
    },
@@ -23,10 +23,10 @@
    "status": 200
   },
   "veridio-remember": {
-   "hash": "2e46f9cadf7e4c26",
+   "hash": "7e34e157a9717036",
    "kind": "voice",
    "spec": {
-    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "voice": "7cOBG34AiHrAzs842Rdi",
     "text": "The room will remember the invoice.",
     "char": "veridio"
    },
@@ -34,10 +34,10 @@
    "status": 200
   },
   "veridio-price": {
-   "hash": "b193a455feecf513",
+   "hash": "c48b58963fa92249",
    "kind": "voice",
    "spec": {
-    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "voice": "7cOBG34AiHrAzs842Rdi",
     "text": "A thing has a price. I merely listened.",
     "char": "veridio"
    },
@@ -45,10 +45,10 @@
    "status": 200
   },
   "veridio-vanity": {
-   "hash": "a234bc02e2ff495b",
+   "hash": "ea971481ea590b5e",
    "kind": "voice",
    "spec": {
-    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "voice": "7cOBG34AiHrAzs842Rdi",
     "text": "Exactness is its own vanity.",
     "char": "veridio"
    },
@@ -56,10 +56,10 @@
    "status": 200
   },
   "veridio-honest-room": {
-   "hash": "53176e64aca8e8ac",
+   "hash": "8f1022611a7f86bd",
    "kind": "voice",
    "spec": {
-    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "voice": "7cOBG34AiHrAzs842Rdi",
     "text": "At last, a room as honest as arithmetic.",
     "char": "veridio"
    },
@@ -67,10 +67,10 @@
    "status": 200
   },
   "donna-glory": {
-   "hash": "ca63151621f808d3",
+   "hash": "9a0a6a61706bc6f2",
    "kind": "voice",
    "spec": {
-    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "voice": "UUJQxu3AfJfGXcYQ8nSu",
     "text": "At last, somebody understands glory.",
     "char": "donna"
    },
@@ -78,10 +78,10 @@
    "status": 200
   },
   "donna-timid": {
-   "hash": "b79f92e40732acca",
+   "hash": "459009c2ce06d111",
    "kind": "voice",
    "spec": {
-    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "voice": "UUJQxu3AfJfGXcYQ8nSu",
     "text": "A timid victory is still a victory.",
     "char": "donna"
    },
@@ -89,10 +89,10 @@
    "status": 200
   },
   "donna-worth": {
-   "hash": "796c01e0879bf67b",
+   "hash": "dd69efee9fa1a00b",
    "kind": "voice",
    "spec": {
-    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "voice": "UUJQxu3AfJfGXcYQ8nSu",
     "text": "Worth is what the room remembers.",
     "char": "donna"
    },
@@ -100,10 +100,10 @@
    "status": 200
   },
   "donna-pale": {
-   "hash": "def44ca7d3e9b2a7",
+   "hash": "360b654445cb0259",
    "kind": "voice",
    "spec": {
-    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "voice": "UUJQxu3AfJfGXcYQ8nSu",
     "text": "Arithmetic dressed as victory. How pale.",
     "char": "donna"
    },
@@ -111,10 +111,10 @@
    "status": 200
   },
   "donna-kneels": {
-   "hash": "ccf5e4b5e2e56a98",
+   "hash": "772ab8cb9d8b32e6",
    "kind": "voice",
    "spec": {
-    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "voice": "UUJQxu3AfJfGXcYQ8nSu",
     "text": "Even mathematics kneels to appetite.",
     "char": "donna"
    },
@@ -122,10 +122,10 @@
    "status": 200
   },
   "gobbo-knife": {
-   "hash": "b1bdd40be3591d6e",
+   "hash": "e55a79a94e23acfe",
    "kind": "voice",
    "spec": {
-    "voice": "N2lVS1w4EtoT3dr4eOWO",
+    "voice": "BxoyaO1xuQUNkP2tJIrR",
     "text": "Careful. You bid like a knife.",
     "char": "gobbo"
    },
@@ -133,10 +133,10 @@
    "status": 200
   },
   "gobbo-sharp-can": {
-   "hash": "a1fdfcd1bb0b5257",
+   "hash": "e98f56409a411786",
    "kind": "voice",
    "spec": {
-    "voice": "N2lVS1w4EtoT3dr4eOWO",
+    "voice": "BxoyaO1xuQUNkP2tJIrR",
     "text": "Low hands can carry sharp envelopes.",
     "char": "gobbo"
    },
@@ -144,10 +144,10 @@
    "status": 200
   },
   "gobbo-sharp-still": {
-   "hash": "7b8518b6557c647e",
+   "hash": "be0d322f81b2e479",
    "kind": "voice",
    "spec": {
-    "voice": "N2lVS1w4EtoT3dr4eOWO",
+    "voice": "BxoyaO1xuQUNkP2tJIrR",
     "text": "Low hands still carry sharp envelopes.",
     "char": "gobbo"
    },
@@ -155,10 +155,10 @@
    "status": 200
   },
   "gobbo-arithmetic": {
-   "hash": "5ab50618bfbc182d",
+   "hash": "6512bc3835f4d9de",
    "kind": "voice",
    "spec": {
-    "voice": "N2lVS1w4EtoT3dr4eOWO",
+    "voice": "BxoyaO1xuQUNkP2tJIrR",
     "text": "No paper to bend. Only arithmetic.",
     "char": "gobbo"
    },
@@ -166,10 +166,10 @@
    "status": 200
   },
   "gobbo-bent": {
-   "hash": "f0a42ea326c4e940",
+   "hash": "1848bb4eff4491a6",
    "kind": "voice",
    "spec": {
-    "voice": "N2lVS1w4EtoT3dr4eOWO",
+    "voice": "BxoyaO1xuQUNkP2tJIrR",
     "text": "No paper to bend. So I bent the number.",
     "char": "gobbo"
    },

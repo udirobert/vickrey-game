@@ -9,9 +9,9 @@ OUT = os.environ.get('VICKREY_AUDIO_WORK', '/tmp/vickrey-audio') + '/gen'
 MANIFEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'manifest.json')
 
 VOICES = {
-    'veridio': 'JBFqnCBsd6RMkjVDRZzb',  # George — warm captivating storyteller, middle-aged
-    'donna':   'EXAVITQu4vr4xnSDxMaL',  # Sarah — mature, confident
-    'gobbo':   'N2lVS1w4EtoT3dr4eOWO',  # Callum — husky trickster
+    'veridio': '7cOBG34AiHrAzs842Rdi',  # tarquin — Posh & English RP
+    'donna':   'UUJQxu3AfJfGXcYQ8nSu',  # simone — Smooth & Sultry
+    'gobbo':   'BxoyaO1xuQUNkP2tJIrR',  # victor-voss — Sinister Villain
 }
 
 # lines keyed exactly as the game will call them: speaker-linenumber
@@ -76,7 +76,7 @@ for char, key, text in todo_voices:
     path = f'{OUT}/{name}.mp3'
     if manifest['files'].get(name, {}).get('hash') == h and os.path.exists(path):
         skipped += 1; continue
-    payload = {'text': text, 'model_id': 'eleven_multilingual_v2',
+    payload = {'text': text, 'model_id': 'eleven_v4',
                'voice_settings': {'stability': 0.55, 'similarity_boost': 0.75, 'style': 0.45, 'use_speaker_boost': True}}
     status, body = post(f'https://api.elevenlabs.io/v1/text-to-speech/{VOICES[char]}?output_format=mp3_44100_128', payload)
     if status == 200 and len(body) > 1000:
