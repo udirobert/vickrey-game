@@ -2,6 +2,8 @@
 
 **A masquerade of sealed bids — and a game about what can be proven.**
 
+> This project is not audited, endorsed or operated by Zama. Use at your own risk.
+
 Live Remix game: https://remix.gg/g/vickrey
 
 VICKREY is a tactile hidden-information auction game. Players appraise secret

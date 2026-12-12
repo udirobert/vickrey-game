@@ -308,7 +308,8 @@ function practiceOutcome(data, reveal) {
   const setPrice = !won && !playerTiedHigh && playerBid === price;
   let headline = `${reveal?.winnerName || 'The table'} won`.toUpperCase();
   let tone = 'neutral';
-  let summary = `You wrote ${playerBid}d and pay nothing. The object is gone, but your purse is intact.`;
+  const tieNote = tiedHigh ? ` The high number tied — the earliest chair takes it.` : '';
+  let summary = `You wrote ${playerBid}d and pay nothing. The object is gone, but your purse is intact.${tieNote}`;
 
   if (won && delta > 0) {
     headline = 'YOU WON — WITH PROFIT';
@@ -718,6 +719,7 @@ function render() {
         Evidence
       </button>
       ${renderDock(sceneData)}
+      <div class="zama-disclaimer">This project is not audited, endorsed or operated by Zama. Use at your own risk.</div>
     </div>
   `;
   state.renderedFocus = focus;
@@ -1105,7 +1107,7 @@ function renderPracticeDock(data) {
       <div class="commission-inline" role="note" aria-label="Private commission">
         <span>your commission · what you're paid · round ${round}/${PRACTICE_EVENING_LENGTH}</span>
         <strong>${escapeHtml(patron.name)} will pay ${valuation}d for this lot.</strong>
-        ${round === 1 ? '<em class="commission-goal">Finish the evening above 0d to keep the patronage.</em>' : ''}
+        ${round === 1 ? '<em class="commission-goal">Aim to finish above 0d — the patrons are watching.</em>' : ''}
       </div>
       <div class="dock-main committal">
         <div class="commit-sentence" role="group" aria-label="Practice bid commitment sentence">
@@ -1152,7 +1154,8 @@ function renderEveningCloseCard() {
   const hasWallet = !!window.ethereum;
   const sealCta = hasWallet
     ? '<button class="wax-button" data-action="evening-go-onchain">Play the Perfect Seal <small class="cta-badge">needs a Sepolia wallet</small></button>'
-    : '<button class="wax-button" disabled title="This browser has no wallet">Play the Perfect Seal <small class="cta-badge">needs a Sepolia wallet</small></button>';
+    : '<button class="wax-button quiet cta-stub" disabled title="This browser has no wallet">Play the Perfect Seal <small class="cta-badge">needs a Sepolia wallet</small></button>';
+  const againClass = hasWallet ? 'wax-button secondary' : 'wax-button';
 
   return `
     <section class="verdict-document evening-close ${tone}" aria-label="Evening close">
@@ -1175,7 +1178,7 @@ function renderEveningCloseCard() {
       <p class="evening-teach">At the Perfect Seal table, the losing envelopes never open — your mistakes stay yours. Paper practice exposes everything.</p>
       <div class="verdict-actions">
         ${sealCta}
-        <button class="wax-button secondary" data-action="start-practice">Play another evening</button>
+        <button class="${againClass}" data-action="start-practice">Play another evening</button>
       </div>
     </section>
   `;

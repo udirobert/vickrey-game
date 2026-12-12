@@ -2216,7 +2216,7 @@ input {
   color: #140b05;
   font-size: clamp(2rem, 3.6vw, 2.75rem);
   line-height: 0.95;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
 /* Directed Table P0: when the hero carries the player's result, it is the
@@ -3625,7 +3625,7 @@ input {
   font-family: var(--serif);
   font-size: clamp(3.2rem, 14vw, 4.6rem);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1;
 }
 
@@ -3866,7 +3866,7 @@ input {
   font-family: var(--serif);
   font-size: clamp(1.5rem, 6vw, 2.1rem);
   font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   text-shadow: 0 0.2rem 0.7rem rgba(0, 0, 0, 0.75);
   opacity: 0;
   transform: translate(-50%, 0.6rem);
@@ -3907,7 +3907,7 @@ input {
   color: var(--zama);
   font-family: var(--serif);
   font-size: clamp(2.6rem, 10vw, 4rem);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums tabular-nums;
   line-height: 1.05;
   text-shadow: 0 0.3rem 1.2rem rgba(0, 0, 0, 0.8);
 }
@@ -3984,7 +3984,7 @@ input {
 /* The clerk's shorthand whisper: settles the curious without inviting decode. */
 .cipher-whisper {
   position: absolute;
-  bottom: 4%;
+  bottom: 23%;
   left: 50%;
   transform: translateX(-50%);
   font-family: 'IBM Plex Mono', monospace;
@@ -4067,7 +4067,7 @@ input {
 
 /* -- P3b: evening-close legibility + mobile compaction ------------------- */
 .evening-teach {
-  color: rgba(233, 209, 160, 0.92);
+  color: rgba(41, 24, 15, 0.88);
 }
 @media (max-width: 480px) {
   .verdict-document.evening-close .verdict-hero strong {
@@ -4094,9 +4094,6 @@ input {
   .verdict-document.evening-close {
     padding: 0.6rem 0.8rem;
   }
-  .verdict-document.evening-close .evening-teach {
-    display: none;
-  }
   .verdict-document.evening-close .verdict-hero {
     padding: 0.35rem 0.5rem;
   }
@@ -4117,6 +4114,7 @@ input {
   .verdict-document.evening-close .verdict-actions { order: 3; margin: 0.4rem 0 0.2rem; }
   .verdict-document.evening-close .verdict-summary { order: 4; }
   .verdict-document.evening-close .patron-verdict { order: 5; }
+  .verdict-document.evening-close .evening-teach { order: 6; display: block; }
 }
 
 @media (max-width: 480px) {
@@ -4129,6 +4127,56 @@ input {
   .cipher-whisper {
     font-size: 0.52rem;
     letter-spacing: 0.04em;
-    bottom: 3%;
+    bottom: 21%;
+  }
+}
+
+/* Required program disclaimer — permanent microprint, dim but legible,
+   pinned above the dock's bottom edge without stealing gameplay space. */
+.zama-disclaimer {
+  position: fixed;
+  right: 0.55rem;
+  bottom: 0.3rem;
+  z-index: 210;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.04em;
+  color: rgba(233, 209, 160, 0.5);
+  pointer-events: none;
+  text-align: right;
+  max-width: 46vw;
+  line-height: 1.25;
+}
+@media (max-width: 480px) {
+  .zama-disclaimer {
+    font-size: 7.5px;
+    max-width: 58vw;
+  }
+}
+
+/* The evening close is the focal composition of its moment — the dock makes
+   room instead of clipping the card. */
+.action-dock:has(.verdict-document.evening-close) {
+  max-height: 84dvh;
+  overflow-y: auto;
+}
+.verdict-document.evening-close {
+  overflow: visible;
+}
+.verdict-facts.evening-lots div {
+  min-height: 0;
+}
+
+/* CTA hierarchy follows availability: when no wallet exists the funnel stub
+   is deliberately quiet and the loop-back is the true primary action. */
+.verdict-document.evening-close .cta-stub {
+  opacity: 0.78;
+  filter: saturate(0.6);
+}
+
+@media (min-width: 481px) {
+  .ritual-opening .opening-row {
+    align-content: flex-start;
+    padding-top: 7vh;
   }
 }

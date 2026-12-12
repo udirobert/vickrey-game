@@ -4,6 +4,23 @@
 > **Zama Season 5:** additive sealed-bid auction evaluation and go/no-go
 > plan live in [`ZAMA-SEASON-5.md`](./ZAMA-SEASON-5.md).
 
+## 2026-12-12 — P4 CRITIQUE BATCH + ZAMA DISCLAIMER DEPLOYED GREEN
+
+Second playtest-critique round, all items fixed and live in bundle `index-CTYDdwKV.js`, version `081959c6-a2ff-469f-88f1-fc019c38e7cc`:
+
+- **Close card overflow fixed**: real height, no clipping; the thesis sentence "At the Perfect Seal table, the losing envelopes never open — your mistakes stay yours" renders in body-weight ink (was ~10% opacity, clipped off the card).
+- **Perfect Seal CTA hierarchy inverted**: walletless players see it as a quiet ghost stub badged "needs a Sepolia wallet" (with link affordance); "Play another evening" is the gold primary. If a wallet is already connected the CTA is live and switches table mode.
+- **Desktop reveal unoccluded**: the envelope row anchors high enough that all four opened envelopes clear the verdict panel at 1920px (previously only the two outer ones were visible).
+- **Patronage stake copy softened** to "aim to finish above 0d" since no consequence is implemented.
+- **Tie rule surfaced**: "The high number tied — the earliest chair takes it" appears directly in the verdict summary when the high bid ties (was buried in the details drawer).
+- **Clerk's shorthand whisper** re-placed above the envelope row; no longer clipped by the dock.
+- **Lining numerals**: `lining-nums tabular-nums` on all money/amount copy — the Cormorant zero read as "o" in display sizes; verified at computed-style level that amounts now render lining.
+- **Zama disclaimer added** ("This project is not audited, endorsed or operated by Zama. Use at your own risk.") — README plus permanent in-app microprint. Required verbatim by the Zama Developer Program submission form.
+
+Verification in Daytona sandbox `sbx_QvJH2rdZ2UQujbpdd9nE7S` (deleted after use): full build, close-card captures at 390×844 + 1920×949 (CTAs in viewport both, teach line visible both), reveal mid-cascade frames, full `visual-walkthrough.mjs` regression — zero page errors both viewports, reduced-motion commits ~800ms. Production curl-verified: live bundle contains both the disclaimer and tie-rule copy. Evidence: `.agent-screenshots/p4-shots/`, `.agent-screenshots/walk-p4/`.
+
+Build-breakage lesson of record: a template-literal edit dropped its closing backtick+semicolon and the sandbox "build green" check had silently tested a stale dist. `node --check` on a `.mjs` copy of `web3/src/main.js` is the fast local syntax gate before sandbox upload.
+
 ## 2026-12-12 — DIRECTED TABLE P1: LOT-AS-STAR COMPOSITION DEPLOYED GREEN
 - Continuation of the readability/focal-strategy rework after user feedback that the Auctioneer's Lens pass still had a badly implemented focal point strategy. P0 (readability suppression removal, typography floors, deduplication, profit/loss-hero verdicts, break-even fix) was completed in the preceding session; this pass finished P1.
 - **The lot is now the star.** The catalogue card carries the engraved artifact plate large above its caption instead of a coin-sized glyph. The lion backdrop is dimmed to architecture (`brightness(0.62) saturate(0.82)`).
