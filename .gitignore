@@ -18,3 +18,7 @@ fhevmTemp/
 
 # submission drafts are personal working material, not repo content
 submission/
+
+# elevenlabs key + audio work dirs — never in repo
+.vickrey-el-key
+vickrey-audio-masters/

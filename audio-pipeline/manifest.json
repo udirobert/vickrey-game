@@ -1,0 +1,230 @@
+{
+ "files": {
+  "veridio-listened": {
+   "hash": "ea0ab7adf9f38e38",
+   "kind": "voice",
+   "spec": {
+    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "text": "You listened to the object.",
+    "char": "veridio"
+   },
+   "path": "/tmp/vickrey-audio/gen/veridio-listened.mp3",
+   "status": 200
+  },
+  "veridio-invoice": {
+   "hash": "01ef19473572eca7",
+   "kind": "voice",
+   "spec": {
+    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "text": "Glory still receives an invoice.",
+    "char": "veridio"
+   },
+   "path": "/tmp/vickrey-audio/gen/veridio-invoice.mp3",
+   "status": 200
+  },
+  "veridio-remember": {
+   "hash": "2e46f9cadf7e4c26",
+   "kind": "voice",
+   "spec": {
+    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "text": "The room will remember the invoice.",
+    "char": "veridio"
+   },
+   "path": "/tmp/vickrey-audio/gen/veridio-remember.mp3",
+   "status": 200
+  },
+  "veridio-price": {
+   "hash": "b193a455feecf513",
+   "kind": "voice",
+   "spec": {
+    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "text": "A thing has a price. I merely listened.",
+    "char": "veridio"
+   },
+   "path": "/tmp/vickrey-audio/gen/veridio-price.mp3",
+   "status": 200
+  },
+  "veridio-vanity": {
+   "hash": "a234bc02e2ff495b",
+   "kind": "voice",
+   "spec": {
+    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "text": "Exactness is its own vanity.",
+    "char": "veridio"
+   },
+   "path": "/tmp/vickrey-audio/gen/veridio-vanity.mp3",
+   "status": 200
+  },
+  "veridio-honest-room": {
+   "hash": "53176e64aca8e8ac",
+   "kind": "voice",
+   "spec": {
+    "voice": "JBFqnCBsd6RMkjVDRZzb",
+    "text": "At last, a room as honest as arithmetic.",
+    "char": "veridio"
+   },
+   "path": "/tmp/vickrey-audio/gen/veridio-honest-room.mp3",
+   "status": 200
+  },
+  "donna-glory": {
+   "hash": "ca63151621f808d3",
+   "kind": "voice",
+   "spec": {
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "text": "At last, somebody understands glory.",
+    "char": "donna"
+   },
+   "path": "/tmp/vickrey-audio/gen/donna-glory.mp3",
+   "status": 200
+  },
+  "donna-timid": {
+   "hash": "b79f92e40732acca",
+   "kind": "voice",
+   "spec": {
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "text": "A timid victory is still a victory.",
+    "char": "donna"
+   },
+   "path": "/tmp/vickrey-audio/gen/donna-timid.mp3",
+   "status": 200
+  },
+  "donna-worth": {
+   "hash": "796c01e0879bf67b",
+   "kind": "voice",
+   "spec": {
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "text": "Worth is what the room remembers.",
+    "char": "donna"
+   },
+   "path": "/tmp/vickrey-audio/gen/donna-worth.mp3",
+   "status": 200
+  },
+  "donna-pale": {
+   "hash": "def44ca7d3e9b2a7",
+   "kind": "voice",
+   "spec": {
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "text": "Arithmetic dressed as victory. How pale.",
+    "char": "donna"
+   },
+   "path": "/tmp/vickrey-audio/gen/donna-pale.mp3",
+   "status": 200
+  },
+  "donna-kneels": {
+   "hash": "ccf5e4b5e2e56a98",
+   "kind": "voice",
+   "spec": {
+    "voice": "EXAVITQu4vr4xnSDxMaL",
+    "text": "Even mathematics kneels to appetite.",
+    "char": "donna"
+   },
+   "path": "/tmp/vickrey-audio/gen/donna-kneels.mp3",
+   "status": 200
+  },
+  "gobbo-knife": {
+   "hash": "b1bdd40be3591d6e",
+   "kind": "voice",
+   "spec": {
+    "voice": "N2lVS1w4EtoT3dr4eOWO",
+    "text": "Careful. You bid like a knife.",
+    "char": "gobbo"
+   },
+   "path": "/tmp/vickrey-audio/gen/gobbo-knife.mp3",
+   "status": 200
+  },
+  "gobbo-sharp-can": {
+   "hash": "a1fdfcd1bb0b5257",
+   "kind": "voice",
+   "spec": {
+    "voice": "N2lVS1w4EtoT3dr4eOWO",
+    "text": "Low hands can carry sharp envelopes.",
+    "char": "gobbo"
+   },
+   "path": "/tmp/vickrey-audio/gen/gobbo-sharp-can.mp3",
+   "status": 200
+  },
+  "gobbo-sharp-still": {
+   "hash": "7b8518b6557c647e",
+   "kind": "voice",
+   "spec": {
+    "voice": "N2lVS1w4EtoT3dr4eOWO",
+    "text": "Low hands still carry sharp envelopes.",
+    "char": "gobbo"
+   },
+   "path": "/tmp/vickrey-audio/gen/gobbo-sharp-still.mp3",
+   "status": 200
+  },
+  "gobbo-arithmetic": {
+   "hash": "5ab50618bfbc182d",
+   "kind": "voice",
+   "spec": {
+    "voice": "N2lVS1w4EtoT3dr4eOWO",
+    "text": "No paper to bend. Only arithmetic.",
+    "char": "gobbo"
+   },
+   "path": "/tmp/vickrey-audio/gen/gobbo-arithmetic.mp3",
+   "status": 200
+  },
+  "gobbo-bent": {
+   "hash": "f0a42ea326c4e940",
+   "kind": "voice",
+   "spec": {
+    "voice": "N2lVS1w4EtoT3dr4eOWO",
+    "text": "No paper to bend. So I bent the number.",
+    "char": "gobbo"
+   },
+   "path": "/tmp/vickrey-audio/gen/gobbo-bent.mp3",
+   "status": 200
+  },
+  "wax-crack": {
+   "hash": "f50509d8e31fe259",
+   "kind": "sfx",
+   "spec": {
+    "prompt": "single sharp wax seal cracking and snapping in half, crisp intimate close-mic foley, hard sealing wax break, short dry room",
+    "duration": 1.2
+   },
+   "path": "/tmp/vickrey-audio/gen/wax-crack.mp3",
+   "status": 200
+  },
+  "wax-press": {
+   "hash": "f434c08b2e7187ea",
+   "kind": "sfx",
+   "spec": {
+    "prompt": "a brass stamp pressing slowly into soft warm sealing wax, gentle squashy press with a soft wooden thud, intimate close-mic foley",
+    "duration": 1.6
+   },
+   "path": "/tmp/vickrey-audio/gen/wax-press.mp3",
+   "status": 200
+  },
+  "paper-fold": {
+   "hash": "5b173ca849af6041",
+   "kind": "sfx",
+   "spec": {
+    "prompt": "thick parchment paper being folded once, soft crisp crease, intimate close-mic foley, quiet room",
+    "duration": 1.4
+   },
+   "path": "/tmp/vickrey-audio/gen/paper-fold.mp3",
+   "status": 200
+  },
+  "envelope-flutter": {
+   "hash": "0cc700a365e2a91f",
+   "kind": "sfx",
+   "spec": {
+    "prompt": "a single sheet of heavy paper sliding across a wooden table, soft flutter, short",
+    "duration": 1.2
+   },
+   "path": "/tmp/vickrey-audio/gen/envelope-flutter.mp3",
+   "status": 200
+  },
+  "table-ambient": {
+   "hash": "f63c068faff252f5",
+   "kind": "music",
+   "spec": {
+    "prompt": "dark baroque chamber ambiance, sparse solo harpsichord improvising slowly over a low sustained cello drone, venetian candlelit intrigue, mysterious restrained elegant, very quiet, no percussion, no strong melody, continuous seamless bed",
+    "length_ms": 90000
+   },
+   "path": "/tmp/vickrey-audio/gen/table-ambient.mp3",
+   "status": 200
+  }
+ }
+}

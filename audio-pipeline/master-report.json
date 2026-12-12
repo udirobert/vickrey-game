@@ -1,0 +1,191 @@
+[
+ {
+  "name": "donna-glory",
+  "kind": "voice",
+  "dur": 2.69,
+  "lufs": -19.46,
+  "tp": -6.07,
+  "peak": -6.114188,
+  "status": "ok"
+ },
+ {
+  "name": "donna-kneels",
+  "kind": "voice",
+  "dur": 2.14,
+  "lufs": -19.44,
+  "tp": -4.99,
+  "peak": -5.006739,
+  "status": "ok"
+ },
+ {
+  "name": "donna-pale",
+  "kind": "voice",
+  "dur": 2.78,
+  "lufs": -19.44,
+  "tp": -2.9,
+  "peak": -2.912919,
+  "status": "ok"
+ },
+ {
+  "name": "donna-timid",
+  "kind": "voice",
+  "dur": 2.52,
+  "lufs": -19.44,
+  "tp": -4.21,
+  "peak": -4.225555,
+  "status": "ok"
+ },
+ {
+  "name": "donna-worth",
+  "kind": "voice",
+  "dur": 2.26,
+  "lufs": -19.45,
+  "tp": -3.79,
+  "peak": -3.792677,
+  "status": "ok"
+ },
+ {
+  "name": "envelope-flutter",
+  "kind": "sfx",
+  "dur": 1.22,
+  "lufs": -21.35,
+  "tp": -12.89,
+  "peak": -12.937257,
+  "status": "ok"
+ },
+ {
+  "name": "gobbo-arithmetic",
+  "kind": "voice",
+  "dur": 2.57,
+  "lufs": -21.83,
+  "tp": -1.95,
+  "peak": -1.963188,
+  "status": "ok"
+ },
+ {
+  "name": "gobbo-bent",
+  "kind": "voice",
+  "dur": 2.86,
+  "lufs": -21.52,
+  "tp": -1.94,
+  "peak": -1.93619,
+  "status": "ok"
+ },
+ {
+  "name": "gobbo-knife",
+  "kind": "voice",
+  "dur": 1.99,
+  "lufs": -20.31,
+  "tp": -1.88,
+  "peak": -1.889334,
+  "status": "ok"
+ },
+ {
+  "name": "gobbo-sharp-can",
+  "kind": "voice",
+  "dur": 2.54,
+  "lufs": -20.55,
+  "tp": -1.94,
+  "peak": -1.948626,
+  "status": "ok"
+ },
+ {
+  "name": "gobbo-sharp-still",
+  "kind": "voice",
+  "dur": 2.69,
+  "lufs": -21.39,
+  "tp": -1.93,
+  "peak": -1.968544,
+  "status": "ok"
+ },
+ {
+  "name": "paper-fold",
+  "kind": "sfx",
+  "dur": 1.39,
+  "lufs": -21.88,
+  "tp": -2.08,
+  "peak": -2.182149,
+  "status": "ok"
+ },
+ {
+  "name": "table-ambient",
+  "kind": "music",
+  "dur": 82.15,
+  "lufs": -28.49,
+  "tp": -18.63,
+  "peak": -18.643315,
+  "status": "ok"
+ },
+ {
+  "name": "veridio-honest-room",
+  "kind": "voice",
+  "dur": 2.28,
+  "lufs": -19.49,
+  "tp": -1.98,
+  "peak": -1.975661,
+  "status": "ok"
+ },
+ {
+  "name": "veridio-invoice",
+  "kind": "voice",
+  "dur": 1.85,
+  "lufs": -20.97,
+  "tp": -1.97,
+  "peak": -1.973134,
+  "status": "ok"
+ },
+ {
+  "name": "veridio-listened",
+  "kind": "voice",
+  "dur": 1.39,
+  "lufs": -19.48,
+  "tp": -2.01,
+  "peak": -2.093555,
+  "status": "ok"
+ },
+ {
+  "name": "veridio-price",
+  "kind": "voice",
+  "dur": 2.3,
+  "lufs": -20.71,
+  "tp": -1.85,
+  "peak": -1.850465,
+  "status": "ok"
+ },
+ {
+  "name": "veridio-remember",
+  "kind": "voice",
+  "dur": 1.73,
+  "lufs": -19.88,
+  "tp": -1.91,
+  "peak": -1.913921,
+  "status": "ok"
+ },
+ {
+  "name": "veridio-vanity",
+  "kind": "voice",
+  "dur": 1.92,
+  "lufs": -22.43,
+  "tp": -1.97,
+  "peak": -2.052186,
+  "status": "ok"
+ },
+ {
+  "name": "wax-crack",
+  "kind": "sfx",
+  "dur": 1.22,
+  "lufs": -25.98,
+  "tp": -1.95,
+  "peak": -2.302224,
+  "status": "ok"
+ },
+ {
+  "name": "wax-press",
+  "kind": "sfx",
+  "dur": 1.63,
+  "lufs": -21.39,
+  "tp": -3.89,
+  "peak": -4.111261,
+  "status": "ok"
+ }
+]
