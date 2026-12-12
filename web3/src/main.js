@@ -10,8 +10,9 @@ import astrolabeArtUrl from '../../art/lots/astrolabe.webp';
 import fanArtUrl from '../../art/lots/fan.webp';
 import reliquaryArtUrl from '../../art/lots/reliquary.webp';
 import clockArtUrl from '../../art/lots/clock.webp';
-import { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual } from './ritual.js';
-import { unlockAudio, startAmbient, playVoiceSequence, clipsForReactions, toggleMuted, isMuted, audioDebug } from './audio.js';
+import { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual, playOpeningRitualInteractive } from './ritual.js';
+import { unlockAudio, startAmbient, playVoiceSequence, clipsForReactions, toggleMuted, isMuted, audioDebug, playSfx } from './audio.js';
+import { RIVALS, makeMemory, dealRound, resolveRound, readingLines, FINES } from './practice-game.js';
 
 const CONTRACT_ADDRESS = deployment.contract.address;
 const EXPLORER = deployment.network.explorer;
@@ -105,6 +106,11 @@ const state = {
   mode: 'sepolia',
   practice: null,
   practiceSeries: { round: 0, purse: 0, history: [] },
+  practiceMemory: makeMemory(),
+  accusation: null,
+  forge: null,
+  knifeOpen: false,
+  opening: null,
   practiceCompletions: readPracticeCompletions(),
   eveningClose: false,
   renderedFocus: null,
@@ -162,6 +168,14 @@ function clearLotArtifacts() {
   state.actionLog = [];
   state.draftBid = '';
   state.inspecting = null;
+  state.accusation = null;
+  state.forge = null;
+  state.knifeOpen = false;
+  state.knifeTarget = null;
+  state.knifeBid = '';
+  state.knifeBidValid = false;
+  state.opening = null;
+  stopKnifeLoop();
 }
 
 function friendlyError(error) {
@@ -266,11 +280,20 @@ function makePracticeTable(round = 0) {
     patron: patronForLot(source),
     closeTime: Math.floor(Date.now() / 1000) + 3600,
   };
-  const houseBids = practiceHouseBids(Number(meta.estimate || 40), round);
+  const prestige = /fan|reliquary/i.test(String(meta.title || ''));
+  const deal = dealRound({
+    estimate: Number(meta.estimate || 40),
+    prestige,
+    roundIdx: round,
+    memory: state.practiceMemory,
+    rng: Math.random,
+  });
+  const houseBids = [deal.rivals.count.bid, deal.rivals.donna.bid, deal.rivals.gobbo.bid];
   return {
     practice: true,
     meta,
     eveningRound: round,
+    deal,
     seats: [...source.seats.slice(0, 3), ZeroAddress],
     ciphers: [makePaperCipher(), makePaperCipher(), makePaperCipher(), ZERO_HASH],
     lot: {
@@ -334,7 +357,11 @@ function practiceOutcome(data, reveal) {
     summary = `Your ${playerBid}d made the winner pay ${price}d, but you do not take the object.`;
   }
 
-  return { valuation, price, playerBid, won, delta, setPrice, headline, tone, summary };
+  const fines = data?.result?.resolution?.fines?.player || 0;
+  let finesNote = '';
+  if (fines > 0) finesNote = `Fines cost you ${fines}d of the evening purse.`;
+  if (fines < 0) finesNote = `The house paid you ${-fines}d for true evidence.`;
+  return { valuation, price, playerBid, won, delta, setPrice, headline, tone, summary, finesNote };
 }
 
 function showCharacterIntro(data) {
@@ -500,10 +527,22 @@ function renderInspectCard(data) {
 
   const character = CHARACTERS[inspecting.index];
   if (!character) return '';
-  const insights = [
+  const rivalId = RIVALS[inspecting.index]?.id;
+  const dealt = state.practice?.deal?.rivals?.[rivalId];
+  const roundLive = !!(state.mode === 'practice' && dealt && !state.practice?.lot?.settled);
+  // watching is the game: tonight's behavior leaks the envelope's posture.
+  // the crack sign never lies — uncertainty lives in what you didn't see.
+  const tonight = roundLive
+    ? `<div class="tonight-tells">
+        <span class="card-kicker">tonight, if you watch</span>
+        ${dealt.tells.map((tell) => `<p class="tell-line">${escapeHtml(tell)}</p>`).join('')}
+        ${dealt.crackSeen ? '<p class="tell-crack">There is a hairline crack in his wax — the seal has been opened once already.</p>' : ''}
+      </div>`
+    : '';
+  const habits = [
     'He checks the appraisal before reaching for ink. Discipline keeps profit intact, but discipline can still lose to appetite.',
-    'She reaches past value because winning is the performance. When she wins, her appetite often becomes her invoice.',
-    'He studies paper and low exact numbers. He rarely buys glory; he waits for careless rooms.',
+    'She reaches past value because winning is the performance. The fan never lies about wanting — watch it.',
+    'He studies paper and low exact numbers. Watch whether he eyes the lot, or the clerk’s box.',
   ];
   return `
     <aside class="document-card inspect-card inspect-opponent" aria-label="Opponent detail">
@@ -512,7 +551,8 @@ function renderInspectCard(data) {
       <span class="card-kicker">${escapeHtml(character.epithet)}</span>
       <strong>${escapeHtml(character.name)}</strong>
       <q>“${escapeHtml(character.voice)}”</q>
-      <p>${escapeHtml(insights[inspecting.index] || character.tell)}</p>
+      <p>${escapeHtml(habits[inspecting.index] || character.tell)}</p>
+      ${tonight}
       <div class="inspect-facts">
         <div><span>behavior</span><strong>${escapeHtml(character.action)}</strong></div>
         <div><span>table read</span><strong>${escapeHtml(character.read)}</strong></div>
@@ -581,6 +621,41 @@ function renderPracticeBidTable(reveal) {
   `;
 }
 
+
+function renderRoundEvents(resolution) {
+  if (!resolution?.events?.length) return '';
+  const lines = [];
+  for (const event of resolution.events) {
+    if (event.type === 'player-caught') {
+      lines.push(`<p class="event-line is-bad">The room saw the knife. The clerk restores the envelope, strikes your bid — and fines you ${event.fine}d.</p>`);
+    } else if (event.type === 'opponent-caught') {
+      const name = CHARACTERS[RIVALS.findIndex((r) => r.id === event.id)]?.name || event.id;
+      lines.push(`<p class="event-line is-good">The wax proves the swap — ${escapeHtml(name)}'s bid is void, the house fines him. Your evidence earns ${event.reward}d.</p>`);
+    } else if (event.type === 'false-accusation') {
+      const name = CHARACTERS[RIVALS.findIndex((r) => r.id === event.id)]?.name || event.id;
+      lines.push(`<p class="event-line is-bad">${escapeHtml(name)}'s envelope verifies clean. The false naming costs you ${event.fine}d — and he will remember it.</p>`);
+    } else if (event.type === 'player-forgery-applied' && !resolution.voided?.player) {
+      lines.push(`<p class="event-line is-sharp">The knife's work stands — the envelope opened to your number, and no one verified it.</p>`);
+    }
+  }
+  return lines.length ? `<div class="verdict-events">${lines.join('')}</div>` : '';
+}
+
+function renderReadingFeedback(data) {
+  const deal = data?.deal;
+  if (!deal) return '';
+  const reads = readingLines(deal);
+  return `
+    <div class="verdict-reads">
+      <span class="card-kicker">tonight's reads</span>
+      ${reads.map((read) => {
+        const index = RIVALS.findIndex((r) => r.id === read.id);
+        return `<p class="read-line"><b>${escapeHtml(CHARACTERS[index]?.name || read.id)}:</b> ${escapeHtml(read.text)} — the envelope said ${read.bid}d.${read.tampered ? ' <em>And it was not the number he first wrote.</em>' : ''}</p>`;
+      }).join('')}
+    </div>
+  `;
+}
+
 function renderPracticeVerdictCard(data, reveal) {
   const outcome = practiceOutcome(data, reveal);
   const causal = buildCausalVerdict(reveal.allBids, data.result);
@@ -617,6 +692,9 @@ function renderPracticeVerdictCard(data, reveal) {
         </div>
       </div>
       <p class="verdict-summary">${escapeHtml(outcome.summary)}</p>
+      ${renderRoundEvents(data.result?.resolution)}
+      ${renderReadingFeedback(data)}
+      ${outcome.finesNote ? `<p class="verdict-fines-note">${escapeHtml(outcome.finesNote)}</p>` : ''}
       <details class="verdict-details">
         <summary>Why this happened</summary>
         ${renderVerdictBreakdown(causal, reactions)}
@@ -715,6 +793,7 @@ function render() {
       </header>
 
       ${renderScene(sceneData)}
+      ${renderWelcome()}
       ${renderInspectCard(sceneData)}
       ${renderLedger(sceneData)}
       <button class="ledger-toggle" data-action="toggle-ledger" aria-expanded="${state.ledgerOpen ? 'true' : 'false'}" ${state.ledgerOpen ? 'hidden' : ''}>
@@ -819,6 +898,41 @@ function describeSeat(data, index) {
   return { character, seat, cipher, isOpen, isUser, hasBid, isWinner, name, status };
 }
 
+function welcomeVisible() {
+  if (state.welcomeDismissed) return false;
+  try {
+    if (localStorage.getItem('vickrey-seated')) return false;
+  } catch { /* private mode */ }
+  return true;
+}
+
+function dismissWelcome() {
+  state.welcomeDismissed = true;
+  try { localStorage.setItem('vickrey-seated', '1'); } catch { /* private mode */ }
+}
+
+// cold-visitor framing: one read that says what this is, what you do,
+// and why the seal matters — then the room itself teaches the rest.
+function renderWelcome() {
+  if (!welcomeVisible()) return '';
+  return `
+    <div class="welcome-veil" role="dialog" aria-modal="true" aria-label="Welcome to the Perfect Seal table">
+      <div class="welcome-card document-card">
+        <span class="welcome-kicker">a sealed-bid auction in candlelight</span>
+        <h2 class="welcome-title">The Perfect Seal</h2>
+        <p class="welcome-line">Four chairs. One object. Each player writes <strong>one secret number</strong> — what the lot is worth to them.</p>
+        <p class="welcome-line">The highest seal wins, and pays the <strong>second</strong> price. So write what it's truly worth — nothing more, nothing less.</p>
+        <p class="welcome-line is-thesis">On paper, the clerk can open every envelope. At this table, the losing seals <strong>never open</strong> — the mathematics forbids it.</p>
+        <p class="welcome-goal">Your evening: three lots. Finish with more ducats than you started, and the patrons remember your name.</p>
+        <div class="welcome-actions">
+          <button class="wax-button" data-action="welcome-practice">Practice free — paper table</button>
+          <button class="wax-button secondary" data-action="welcome-enter">Just let me look around</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
 function renderScene(data) {
   return `
     <main class="auction-scene ${data?.preview ? 'is-preview' : ''} ${data?.practice ? 'is-practice' : ''}" aria-label="Perfect Seal auction table">
@@ -837,11 +951,24 @@ function renderScene(data) {
   `;
 }
 
+
+function crackEvidence(data, index) {
+  if (!data?.practice || data?.lot?.settled || state.reveal?.practice) return false;
+  const rivalId = RIVALS[index]?.id;
+  return !!(rivalId && data?.deal?.rivals?.[rivalId]?.crackSeen);
+}
+
 function renderOpponent(data, index) {
   const seat = describeSeat(data, index);
   const introduce = showCharacterIntro(data);
+  const isLoser = !!(state.reveal && seat.hasBid && !seat.isWinner);
+  const isSpeaking = state.speakingName === seat.character.name;
+  const rivalId = RIVALS[index]?.id;
+  const dealt = data?.practice && !data?.lot?.settled ? data?.deal?.rivals?.[rivalId] : null;
+  const tellAnim = dealt?.anim ? `tell-${dealt.anim}` : '';
+  const attentive = state.draftBid && !data?.lot?.settled && data?.practice ? 'is-attentive' : '';
   return `
-    <figure class="opponent opponent-${index} ${seat.hasBid ? 'is-sealed' : ''} ${seat.isWinner ? 'is-winner' : ''} ${introduce ? 'is-introduced' : ''}">
+    <figure class="opponent opponent-${index} ${seat.hasBid ? 'is-sealed' : ''} ${seat.isWinner ? 'is-winner' : ''} ${isLoser ? 'is-loser' : ''} ${isSpeaking ? 'is-speaking' : ''} ${introduce ? 'is-introduced' : ''} ${tellAnim} ${attentive}">
       <div class="mask-frame">
         <img src="${seat.character.image}" alt="${escapeHtml(seat.character.name)}" />
       </div>
@@ -919,10 +1046,11 @@ function renderSeatObject(data, index) {
   const openedBid = data?.practice && state.reveal?.practice ? state.reveal.allBids[index] : null;
   return `
     <div class="seat-place seat-${index} ${seat.hasBid ? 'is-sealed' : 'is-pending'} ${seat.isUser ? 'is-user' : ''} ${seat.isWinner ? 'is-winner' : ''}">
-      <div class="envelope-object" role="img" aria-label="${escapeHtml(seat.name)}: ${escapeHtml(seat.status)}">
+      <div class="envelope-object ${crackEvidence(data, index) ? 'has-crack' : ''}" role="img" aria-label="${escapeHtml(seat.name)}: ${escapeHtml(seat.status)}${crackEvidence(data, index) ? ' — a hairline crack in the wax' : ''}">
         <span class="envelope-flap" aria-hidden="true"></span>
         <span class="cipher-strip" aria-hidden="true"><span>${cipherGlyphs(seat.cipher)}</span></span>
         <span class="wax-seal" aria-hidden="true">${seat.hasBid ? 'V' : '—'}</span>
+        ${crackEvidence(data, index) ? '<span class="wax-crackline" aria-hidden="true"></span>' : ''}
         ${openedBid !== null && openedBid !== undefined ? `<span class="opened-bid">${escapeHtml(openedBid)}d</span>` : ''}
         ${seat.isWinner ? '<span class="winner-ribbon">winner</span>' : ''}
       </div>
@@ -1062,6 +1190,67 @@ function renderLedgerLog() {
 }
 
 
+
+function renderInterlude(data) {
+  const accusation = state.accusation;
+  const forged = !!state.forge;
+  const rivalButtons = RIVALS.map((rival, index) => {
+    const armed = accusation === rival.id;
+    const crack = data?.deal?.rivals?.[rival.id]?.crackSeen;
+    return `<button class="accuse-button ${armed ? 'is-armed' : ''} ${crack ? 'has-evidence' : ''}" data-action="accuse-rival" data-rival="${rival.id}">
+      ${escapeHtml(CHARACTERS[index].name.replace('Count ', '').replace('Donna ', '').replace('Il ', ''))}${armed ? ' — accused' : ''}${crack && !armed ? ' · cracked wax' : ''}
+    </button>`;
+  }).join('');
+
+  if (state.knifeOpen && !forged) {
+    return `
+      <div class="dock-main interlude knife-work">
+        <div class="dock-copy">
+          <span>the knife · forbidden</span>
+          <strong>Choose an envelope. Rewrite what it holds.</strong>
+          <em>Press and hold the envelope to work. The room watches in turns — release when eyes are on you. Caught-handed, you are ruined for the round.</em>
+        </div>
+        <div class="knife-targets">
+          ${RIVALS.map((rival, index) => `
+            <button class="knife-target ${state.knifeTarget === rival.id ? 'is-chosen' : ''}" data-action="knife-target" data-rival="${rival.id}" ${state.practiceMemory[rival.id].timesCaught > 0 ? 'disabled title="A mask once caught seals twice — beyond the knife tonight"' : ''}>
+              ${escapeHtml(CHARACTERS[index].name)}
+            </button>`).join('')}
+        </div>
+        ${state.knifeTarget ? `
+          <div class="knife-write">
+            <label class="bid-blank small"><span class="sr-only">Replacement number</span><input id="knife-input" type="number" min="1" max="999" inputmode="numeric" placeholder="write what it should say" value="${escapeHtml(state.knifeBid || '')}" /></label>
+            <span>d</span>
+          </div>
+          <div class="knife-hold-wrap">
+            <button class="knife-hold" data-knife-hold ${state.knifeBidValid ? '' : 'disabled'}>HOLD — work the knife</button>
+            <div class="knife-progress" aria-hidden="true"><i style="width: 0%"></i></div>
+            <div class="knife-gaze" aria-hidden="true">${RIVALS.map((r) => `<span class="gaze-eye" data-eye="${r.id}"></span>`).join('')}</div>
+          </div>
+        ` : '<div class="knife-hint">the winner pays what the runner-up wrote — choose well</div>'}
+        <button class="wax-button quiet" data-action="knife-close">Put the knife away</button>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="interlude-block">
+      <div class="dock-main interlude">
+        <div class="dock-copy">
+          <span>the clerk steps away</span>
+          <strong>Your paper envelope rests on the table.</strong>
+          <em>${state.practiceSeries.round === 0 && !forged && !accusation ? 'Paper keeps no secrets well. Watch the room — then decide what you dare.' : 'The envelopes wait. So do the eyes.'}</em>
+        </div>
+        <button class="wax-button" data-action="practice-close">Call the close</button>
+        ${!forged ? '<button class="wax-button secondary knife-open" data-action="knife-open">The knife</button>' : '<span class="forged-note">the knife has done its work</span>'}
+      </div>
+      <div class="accuse-row" role="group" aria-label="Accuse a rival of tampering">
+        <span class="accuse-label">name a cheat${accusation ? ' — the clerk will verify that one envelope at the close' : ''}:</span>
+        ${rivalButtons}
+      </div>
+    </div>
+  `;
+}
+
 function renderPracticeDock(data) {
   if (!data) {
     return {
@@ -1097,13 +1286,8 @@ function renderPracticeDock(data) {
     `;
     note = 'paper verification exposes every losing bid';
   } else if (hasBid) {
-    content = `
-      <div class="dock-main">
-        <div class="dock-copy"><span>practice sealed</span><strong>Your paper envelope rests on the table.</strong></div>
-        <button class="wax-button" data-action="practice-close">Close the practice lot</button>
-      </div>
-    `;
-    note = 'no gas · no signature · the clerk still has the paper';
+    content = renderInterlude(data);
+    note = 'the clerk steps away · what happens before the close is yours';
   } else {
     content = `
       <div class="commission-inline" role="note" aria-label="Private commission">
@@ -1111,10 +1295,14 @@ function renderPracticeDock(data) {
         <strong>${escapeHtml(patron.name)} will pay ${valuation}d for this lot.</strong>
         ${round === 1 ? '<em class="commission-goal">Aim to finish above 0d — the patrons are watching.</em>' : ''}
       </div>
+      ${firstSealGuidance() ? `<div class="coach-mark" role="note">
+        <strong>Write what the fan is truly worth to you.</strong>
+        <span>The winner pays the <em>second</em> price — so honesty is the winning move. Nobody at this table sees your number.</span>
+      </div>` : ''}
       <div class="dock-main committal">
         <div class="commit-sentence" role="group" aria-label="Practice bid commitment sentence">
           <span>Your secret bid</span>
-          <label class="bid-blank">
+          <label class="bid-blank ${firstSealGuidance() ? 'is-coached' : ''}">
             <span class="sr-only">Practice bid in whole ducats</span>
             <input id="bid-input" data-bid-input type="number" min="1" max="999" inputmode="numeric" placeholder="···" value="${escapeHtml(state.draftBid)}" />
           </label>
@@ -1130,6 +1318,31 @@ function renderPracticeDock(data) {
   }
 
   return { content, note };
+}
+
+
+function renderEpilogue(entries) {
+  // what the paper never proved: substitutions nobody verified stand as fact —
+  // and only now, over the tally, does the clerk say what the room never checked.
+  const cheats = [];
+  entries.forEach((entry, index) => {
+    (entry.unverifiedCheats || []).forEach((cheat) => cheats.push({ ...cheat, round: index + 1, title: entry.title }));
+  });
+  if (!cheats.length) {
+    return `<div class="evening-epilogue"><span class="card-kicker">what the paper never proved</span>
+      <p class="epilogue-line">Nothing hidden this evening — or nothing you failed to see. Paper keeps no secrets well; the seal keeps them perfectly.</p></div>`;
+  }
+  const lines = cheats.map((cheat) => {
+    if (cheat.player) {
+      const targetName = CHARACTERS[RIVALS.findIndex((r) => r.id === cheat.target)]?.name || cheat.target;
+      return `<p class="epilogue-line is-sharp">Lot ${['I','II','III'][cheat.round - 1] || cheat.round}: your knife rewrote ${escapeHtml(targetName)}'s envelope to ${cheat.written}d. Nobody verified it. The paper never knew.</p>`;
+    }
+    const name = CHARACTERS[RIVALS.findIndex((r) => r.id === cheat.id)]?.name || cheat.id;
+    const outcome = cheat.won ? ' It won him the lot.' : '';
+    return `<p class="epilogue-line is-bad">Lot ${['I','II','III'][cheat.round - 1] || cheat.round}: ${escapeHtml(name)} wrote ${cheat.written}d — but the envelope opened at ${cheat.stood}d. Nobody verified it, so the substitution stands.${outcome}</p>`;
+  });
+  return `<div class="evening-epilogue"><span class="card-kicker">what the paper never proved</span>${lines.join('')}
+    <p class="epilogue-line">At the Perfect Seal table none of this exists. The seal is the proof.</p></div>`;
 }
 
 function renderEveningCloseCard() {
@@ -1177,6 +1390,7 @@ function renderEveningCloseCard() {
       </div>
       <p class="verdict-summary">${escapeHtml(bestLine)}${worstLine ? ` ${escapeHtml(worstLine)}` : ''}</p>
       <p class="verdict-summary patron-verdict">${escapeHtml(patronLine)}</p>
+      ${renderEpilogue(entries)}
       <p class="evening-teach">At the Perfect Seal table, the losing envelopes never open — your mistakes stay yours. Paper practice exposes everything.</p>
       <div class="verdict-actions">
         ${sealCta}
@@ -1184,6 +1398,18 @@ function renderEveningCloseCard() {
       </div>
     </section>
   `;
+}
+
+function firstSealGuidance() {
+  try {
+    return !localStorage.getItem('vickrey-has-sealed');
+  } catch {
+    return false;
+  }
+}
+
+function markSealed() {
+  try { localStorage.setItem('vickrey-has-sealed', '1'); } catch { /* private mode */ }
 }
 
 function renderDock(data) {
@@ -1660,11 +1886,112 @@ async function decryptOwnBid() {
 }
 
 
+
+/* ---- the knife: press-and-hold forgery against the room's attention ----
+   Progress accrues only while holding. Each rival's gaze sweeps on a staggered
+   rhythm; holding while any eye is hot accrues exposure, and full exposure is
+   a red-handed catch. Releasing in time keeps the work clean. */
+
+const knifeLoop = { raf: null, holding: false, progress: 0, exposure: 0, phases: {}, start: 0 };
+
+function knifeTargetId() {
+  return state.knifeTarget;
+}
+
+function gazeHot(id, t) {
+  // desynced sine sweeps — hot near the peak, staggered thirds like the paper original
+  const idx = RIVALS.findIndex((r) => r.id === id);
+  const phase = (t / 2600) * Math.PI * 2 + idx * (Math.PI * 2 / 3) + 0.4;
+  return Math.abs(Math.sin(phase)) < 0.24;
+}
+
+function knifeTick(now) {
+  const wrap = document.querySelector('.knife-hold-wrap');
+  if (!wrap || !state.knifeOpen || state.forge) { stopKnifeLoop(); return; }
+  if (!knifeLoop.start) knifeLoop.start = now;
+  const t = now - knifeLoop.start;
+  const dt = Math.min(0.05, (now - (knifeLoop.last || now)) / 1000);
+  knifeLoop.last = now;
+
+  const eyes = {};
+  let anyHot = false;
+  for (const r of RIVALS) {
+    eyes[r.id] = gazeHot(r.id, t);
+    if (eyes[r.id]) anyHot = true;
+    const el = document.querySelector(`[data-eye="${r.id}"]`);
+    if (el) el.classList.toggle('is-hot', eyes[r.id]);
+    // the masks themselves carry the gaze — the room watches in turns
+    const mask = document.querySelector(`.opponent-${RIVALS.indexOf(r)}`);
+    if (mask) mask.classList.toggle('is-gazing', eyes[r.id]);
+  }
+
+  if (knifeLoop.holding) {
+    knifeLoop.progress += dt / 3.0;   // ~3s of clean work to finish
+    if (anyHot) knifeLoop.exposure += dt / 0.85;  // watched work betrays you fast
+  } else {
+    knifeLoop.exposure = Math.max(0, knifeLoop.exposure - dt * 0.4);
+  }
+  knifeLoop.exposure = Math.min(1, knifeLoop.exposure);
+  knifeLoop.progress = Math.min(1, knifeLoop.progress);
+
+  const bar = document.querySelector('.knife-progress i');
+  if (bar) {
+    bar.style.width = `${Math.round(knifeLoop.progress * 100)}%`;
+    bar.classList.toggle('is-exposed', knifeLoop.exposure > 0.45);
+  }
+  const holdBtn = document.querySelector('[data-knife-hold]');
+  if (holdBtn) holdBtn.classList.toggle('is-burning', knifeLoop.holding && anyHot);
+
+  if (knifeLoop.exposure >= 1) {
+    finishKnife(true);
+    return;
+  }
+  if (knifeLoop.progress >= 1) {
+    finishKnife(false);
+    return;
+  }
+  knifeLoop.raf = requestAnimationFrame(knifeTick);
+}
+
+function startKnifeLoop() {
+  if (knifeLoop.raf) return;
+  knifeLoop.last = 0;
+  knifeLoop.raf = requestAnimationFrame(knifeTick);
+}
+
+function stopKnifeLoop() {
+  if (knifeLoop.raf) cancelAnimationFrame(knifeLoop.raf);
+  knifeLoop.raf = null;
+  knifeLoop.holding = false;
+  knifeLoop.progress = 0;
+  knifeLoop.exposure = 0;
+  knifeLoop.start = 0;
+  knifeLoop.last = 0;
+}
+
+function finishKnife(caught) {
+  const target = knifeTargetId();
+  const written = Number(state.knifeBid);
+  stopKnifeLoop();
+  state.knifeOpen = false;
+  if (!target || !Number.isInteger(written) || written < 1 || written > 999) { render(); return; }
+  state.forge = { target, writtenBid: written, caughtRedHanded: caught };
+  if (caught) {
+    addLog(`the room saw the knife — you are named at the box`);
+    playSfx('wax-crack', { volume: 1.4 });
+  } else {
+    addLog(`the knife work is done — the envelope reads what you wrote`);
+    playSfx('paper-fold', { volume: 0.6 });
+  }
+  render();
+}
+
 function startPractice() {
   if (isBusy()) return;
   clearLotArtifacts();
   state.mode = 'practice';
   state.practiceSeries = { round: 0, purse: 0, history: [] };
+  state.practiceMemory = makeMemory();
   state.practice = makePracticeTable(0);
   state.phase = 'practice';
   state.error = null;
@@ -1711,6 +2038,7 @@ async function sealPracticeBid() {
     return;
   }
 
+  markSealed();
   await playPaperSealRitual(amount);
   state.error = null;
   state.draftBid = String(amount);
@@ -1726,8 +2054,22 @@ async function sealPracticeBid() {
 function closePracticeLot() {
   const data = state.practice;
   if (state.mode !== 'practice' || !data || data.lot.settled || !practiceHasBid(data)) return;
-  data.result = computePracticeResult(data.bids);
+  stopKnifeLoop();
+  const resolution = resolveRound({
+    deal: data.deal,
+    playerBid: data.bids[3],
+    playerForge: state.forge,
+    accusation: state.accusation,
+    memory: state.practiceMemory,
+    rng: Math.random,
+  });
+  data.result = { winnerIndex: resolution.winnerIndex, secondPrice: resolution.secondPrice, resolution };
+  data.bids = [...resolution.allBidsInSeatOrder];
   data.lot.settled = true;
+  const caught = resolution.events.find((e) => e.type === 'player-caught');
+  const exposed = resolution.events.find((e) => e.type === 'opponent-caught');
+  if (caught) addLog(`caught at the box — the clerk strikes your bid and fines you ${caught.fine}d`);
+  if (exposed) addLog(`the wax proves the swap — ${exposed.id} is fined and voided`);
   addLog('practice lot closed — the clerk can now open every envelope');
   render();
 }
@@ -1735,19 +2077,23 @@ function closePracticeLot() {
 async function openPracticeEnvelopes() {
   const data = state.practice;
   if (state.mode !== 'practice' || !data?.lot?.settled || !data.result || state.reveal?.practice) return;
-  const { winnerIndex, secondPrice } = data.result;
+  const { winnerIndex, secondPrice, resolution } = data.result;
   let priced = false;
   const commitReveal = () => {
     if (priced) return;
     priced = true;
     commitPracticeReveal(data, winnerIndex, secondPrice);
   };
-  await playOpeningRitual({
-    practice: true,
-    bids: data.bids,
+  const idBySeat = ['count', 'donna', 'gobbo', 'player'];
+  const seats = [CHARACTERS[0].name, CHARACTERS[1].name, CHARACTERS[2].name, 'You'].map((name, index) => ({
+    name,
+    bid: data.bids[index],
+    voided: !!resolution?.voided?.[idBySeat[index]],
+  }));
+  await playOpeningRitualInteractive({
+    seats,
     winnerIndex,
     secondPrice,
-    names: [CHARACTERS[0].name, CHARACTERS[1].name, CHARACTERS[2].name, 'You'],
     onPriced: commitReveal,
   });
   commitReveal();
@@ -1756,6 +2102,19 @@ async function openPracticeEnvelopes() {
 
 // voice is the personality channel: reaction lines sound once per reveal,
 // in speaker order, even though their text lives inside the details drawer.
+// while a voice sounds, its mask leans in — audio.js names clips by character.
+const SPEAKER_BY_PREFIX = { veridio: 'Count Veridio', donna: 'Donna Superba', gobbo: 'Il Gobbo' };
+window.addEventListener('vickrey-speech', (event) => {
+  const { clip, active } = event.detail || {};
+  const prefix = String(clip || '').split('-')[0];
+  const name = SPEAKER_BY_PREFIX[prefix];
+  if (!name) return;
+  const next = active ? name : null;
+  if (state.speakingName === next) return;
+  state.speakingName = next;
+  render();
+});
+
 const spokenReveals = new Set();
 function speakReactionsOnce(key, reactions) {
   if (!reactions?.length || spokenReveals.has(key)) return;
@@ -1767,7 +2126,8 @@ function speakReactionsOnce(key, reactions) {
 
 function commitPracticeReveal(data, winnerIndex, secondPrice) {
   const valuation = Number(data.meta.commission || commissionForLot(data.meta));
-  const delta = winnerIndex === 3 ? valuation - Number(secondPrice) : 0;
+  const fines = data.result?.resolution?.fines?.player || 0;
+  const delta = (winnerIndex === 3 ? valuation - Number(secondPrice) : 0) - fines;
   if (!data.result.recorded) {
     data.result.profit = delta;
     data.result.recorded = true;
@@ -1779,6 +2139,8 @@ function commitPracticeReveal(data, winnerIndex, secondPrice) {
       secondPrice,
       valuation,
       delta,
+      fines,
+      unverifiedCheats: data.result?.resolution?.unverifiedCheats || [],
     });
   }
   state.reveal = {
@@ -1794,9 +2156,19 @@ function commitPracticeReveal(data, winnerIndex, secondPrice) {
   render();
 }
 
-window.__vickrey = { state, ensureFhevm, render, startPractice, nextPracticeLot, sealPracticeBid, closePracticeLot, openPracticeEnvelopes, audioDebug };
+window.__vickrey = { state, ensureFhevm, render, startPractice, nextPracticeLot, sealPracticeBid, closePracticeLot, openPracticeEnvelopes, audioDebug, rituals: { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual } };
 
 app.addEventListener('input', (event) => {
+  if (event.target.id === 'knife-input') {
+    state.knifeBid = event.target.value;
+    const n = Number(state.knifeBid);
+    const valid = Number.isInteger(n) && n >= 1 && n <= 999;
+    if (valid !== state.knifeBidValid) {
+      state.knifeBidValid = valid;
+      const btn = document.querySelector('[data-knife-hold]');
+      if (btn) btn.disabled = !valid;
+    }
+  }
   if (event.target.matches('[data-bid-input]')) {
     state.draftBid = event.target.value;
     if (state.error?.startsWith('Choose a bid') || state.error?.startsWith('Whole ducats')) {
@@ -1818,6 +2190,14 @@ app.addEventListener('click', async (event) => {
     return;
   }
   if (action === 'connect') await connectWallet();
+  if (action === 'welcome-practice') {
+    dismissWelcome();
+    startPractice();
+  }
+  if (action === 'welcome-enter') {
+    dismissWelcome();
+    render();
+  }
   if (action === 'start-practice') startPractice();
   if (action === 'leave-practice') leavePractice();
   if (action === 'practice-seal') await sealPracticeBid();
@@ -1869,6 +2249,27 @@ app.addEventListener('click', async (event) => {
   if (action === 'focus-bid') {
     document.querySelector('[data-bid-input]')?.focus();
   }
+  if (action === 'accuse-rival') {
+    const rival = control.dataset.rival;
+    state.accusation = state.accusation === rival ? null : rival;
+    addLog(state.accusation ? `you name ${rival} before the clerk — the envelope will be verified` : 'the accusation is withdrawn');
+    render();
+  }
+  if (action === 'knife-open') {
+    state.knifeOpen = true;
+    state.knifeTarget = null;
+    render();
+  }
+  if (action === 'knife-close') {
+    state.knifeOpen = false;
+    stopKnifeLoop();
+    render();
+  }
+  if (action === 'knife-target') {
+    state.knifeTarget = control.dataset.rival;
+    render();
+    setTimeout(() => document.getElementById('knife-input')?.focus(), 30);
+  }
   if (action === 'copy-contract') {
     try {
       await navigator.clipboard.writeText(CONTRACT_ADDRESS);
@@ -1878,6 +2279,20 @@ app.addEventListener('click', async (event) => {
       window.open(`${EXPLORER}/address/${CONTRACT_ADDRESS}`, '_blank', 'noopener');
     }
   }
+});
+
+app.addEventListener('pointerdown', (event) => {
+  if (!event.target.closest('[data-knife-hold]')) return;
+  event.preventDefault();
+  if (!state.knifeBidValid || state.forge) return;
+  knifeLoop.holding = true;
+  startKnifeLoop();
+});
+window.addEventListener('pointerup', () => {
+  if (knifeLoop.holding) knifeLoop.holding = false;
+});
+window.addEventListener('pointercancel', () => {
+  if (knifeLoop.holding) knifeLoop.holding = false;
 });
 
 window.addEventListener('resize', syncStageMeasurements);

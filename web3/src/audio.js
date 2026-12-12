@@ -138,6 +138,12 @@ export async function playSfx(name, { volume = 1.0, rate = 1.0 } = {}) {
   src.start();
 }
 
+function announceSpeech(clip, active) {
+  try {
+    window.dispatchEvent(new CustomEvent('vickrey-speech', { detail: { clip, active } }));
+  } catch { /* non-browser contexts */ }
+}
+
 export async function playVoice(name, { onended } = {}) {
   const ctx = ensureContext();
   if (!ctx || state.muted) { onended?.(); return; }
@@ -148,9 +154,11 @@ export async function playVoice(name, { onended } = {}) {
   src.connect(state.buses.voice.volume);
   duckMusic(0.42, Math.max(1.2, buf.duration * 0.7));
   state.activeVoices += 1;
+  announceSpeech(name, true);
   src.onended = () => {
     state.activeVoices = Math.max(0, state.activeVoices - 1);
     src.disconnect();
+    announceSpeech(name, false);
     onended?.();
   };
   src.start();

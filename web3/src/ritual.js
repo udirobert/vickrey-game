@@ -249,3 +249,92 @@ export async function playOpeningRitual({ practice, bids, winnerIndex, secondPri
   await pause(360);
   overlay.remove();
 }
+
+/**
+ * The player-driven opening. Paper waits for your hand: each envelope cracks
+ * only when you choose it, in the order you choose. The drama of which to
+ * open first — your own, the fanatic's, the knife's — is the game's climax,
+ * and the player should perform it, not watch it.
+ * seats: [{ name, bid, voided }]. Resolves after the price materializes.
+ */
+export async function playOpeningRitualInteractive({ seats, winnerIndex, secondPrice, onPriced }) {
+  if (reducedMotion()) {
+    if (onPriced) onPriced();
+    await wait(280);
+    return;
+  }
+  const overlay = makeOverlay('ritual-opening is-paper is-interactive');
+  overlay.innerHTML = `
+    <div class="opening-row">
+      ${seats.map((seat, index) => `
+        <div class="opening-envelope will-open is-awaiting" data-seat="${index}" role="button" tabindex="0" aria-label="Open ${seat.name}'s envelope">
+          <div class="ritual-envelope is-paper">
+            <span class="envelope-flap" aria-hidden="true"></span>
+            <span class="wax-seal is-waxed" aria-hidden="true"><i>V</i></span>
+          </div>
+          <span class="opening-name">${seat.name}</span>
+          <span class="opening-hint">crack it</span>
+        </div>
+      `).join('')}
+    </div>
+    <div class="opening-price" aria-hidden="true"><span>the price</span><strong>${secondPrice}d</strong></div>
+    <div class="ritual-caption">the envelopes wait for your hand — open them in any order</div>
+    <button class="opening-all" type="button">or open them all at once</button>
+  `;
+
+  const openedSet = new Set();
+  let finished = false;
+
+  const openSeat = async (index) => {
+    if (openedSet.has(index) || finished) return;
+    openedSet.add(index);
+    const env = overlay.querySelector(`[data-seat="${index}"]`);
+    if (!env) return;
+    env.classList.remove('is-awaiting');
+    env.classList.add('is-cracked');
+    playSfx('wax-crack', { volume: index === 3 ? 1.6 : 1.0 });
+    await wait(240);
+    const seat = seats[index];
+    const reveal = document.createElement('span');
+    reveal.className = `opening-bid ${seat.voided ? 'is-void' : ''}`;
+    reveal.innerHTML = seat.voided ? `<s>${seat.bid}d</s><em>void</em>` : `${seat.bid}d`;
+    env.appendChild(reveal);
+    requestAnimationFrame(() => reveal.classList.add('is-up'));
+    env.classList.add('is-opened');
+    if (openedSet.size === seats.length) finish();
+  };
+
+  const finish = async () => {
+    if (finished) return;
+    finished = true;
+    await wait(650);
+    overlay.classList.add('is-priced');
+    const winnerEnv = overlay.querySelector(`[data-seat="${winnerIndex}"]`);
+    if (winnerEnv) winnerEnv.classList.add('is-champion');
+    if (onPriced) onPriced();
+    await wait(1600);
+    overlay.classList.add('is-gone');
+    await wait(360);
+    overlay.remove();
+  };
+
+  overlay.addEventListener('click', (event) => {
+    const allBtn = event.target.closest('.opening-all');
+    if (allBtn) {
+      seats.forEach((_, index) => { if (!openedSet.has(index)) openSeat(index); });
+      return;
+    }
+    const envEl = event.target.closest('.opening-envelope');
+    if (envEl) openSeat(Number(envEl.dataset.seat));
+  });
+  overlay.addEventListener('keydown', (event) => {
+    const envEl = event.target.closest('.opening-envelope');
+    if (envEl && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      openSeat(Number(envEl.dataset.seat));
+    }
+  });
+
+  await wait(120);
+  overlay.classList.add('is-live');
+}

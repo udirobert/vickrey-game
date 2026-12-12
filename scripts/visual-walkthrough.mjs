@@ -72,8 +72,13 @@ for (const vp of [{ width: 390, height: 844, tag: 'mobile' }, { width: 1440, hei
   await shot(page, `${vp.tag}-01-entry`);
   await auditLayout(page, `${vp.tag}-entry`);
 
-  // start practice
-  await clickAction(page, 'start-practice');
+  // start practice — the welcome veil owns the first visit
+  const veil = await page.$('.welcome-veil');
+  if (veil) {
+    await clickAction(page, 'welcome-practice');
+  } else {
+    await clickAction(page, 'start-practice');
+  }
   await shot(page, `${vp.tag}-02-chair`);
   await auditLayout(page, `${vp.tag}-chair`);
 
@@ -130,9 +135,17 @@ for (const vp of [{ width: 390, height: 844, tag: 'mobile' }, { width: 1440, hei
   // open paper envelopes → capture the break cascade, then wait for the
   // verdict render rather than a fixed timeout
   await page.click('[data-action="practice-open"]');
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(900);
   await page.screenshot({ path: `${outDir}/${vp.tag}-09a-opening-ritual.png` });
   console.log('shot', `${vp.tag}-09a-opening-ritual`);
+  // the opening waits for the player's hand — crack two by hand, then the rest
+  for (const seat of [3, 0]) {
+    const env = page.locator(`.opening-envelope[data-seat="${seat}"]`);
+    if (await env.count()) { await env.click(); await page.waitForTimeout(400); }
+  }
+  const openAll = page.locator('.opening-all');
+  if (await openAll.count()) await openAll.click();
+  await page.waitForTimeout(1800);
   await page.waitForSelector('.verdict-details summary', { timeout: 9000 });
   await shot(page, `${vp.tag}-09-verdict`);
   await auditLayout(page, `${vp.tag}-verdict`);
@@ -164,7 +177,8 @@ for (const vp of [{ width: 390, height: 844, tag: 'mobile' }, { width: 1440, hei
   const errors = [];
   page.on('pageerror', e => errors.push(String(e)));
   await page.goto(baseUrl, { waitUntil: 'networkidle' });
-  await clickAction(page, 'start-practice');
+  const rmVeil = await page.$('.welcome-veil');
+  await clickAction(page, rmVeil ? 'welcome-practice' : 'start-practice');
   const input = await page.$('[data-bid-input]');
   if (input) await input.fill('38');
   const t0 = Date.now();

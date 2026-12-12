@@ -1847,9 +1847,9 @@ input {
 .auction-scene {
   transform-origin: 50% 58%;
   transition:
-    transform 680ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 1150ms cubic-bezier(0.25, 0.7, 0.2, 1),
     opacity 320ms ease,
-    filter 680ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    filter 1150ms cubic-bezier(0.25, 0.7, 0.2, 1);
   will-change: transform;
 }
 
@@ -1864,18 +1864,18 @@ input {
 }
 
 .focus-chair .auction-scene {
-  transform: scale(1.045);
-  transform-origin: 50% 76%;
+  transform: scale(1.13);
+  transform-origin: 50% 68%;
 }
 
 .focus-envelope .auction-scene {
-  transform: scale(1.055);
-  transform-origin: 50% 73%;
+  transform: scale(1.17);
+  transform-origin: 50% 64%;
 }
 
 .focus-verdict .auction-scene {
-  transform: scale(1.025);
-  transform-origin: 50% 56%;
+  transform: scale(1.1);
+  transform-origin: 50% 52%;
 }
 
 /* Directed Table P0: emphasis is composed with position and scale, never
@@ -2519,15 +2519,15 @@ input {
   }
 
   .focus-chair .auction-scene {
-    transform: scale(1.015);
+    transform: scale(1.06);
   }
 
   .focus-envelope .auction-scene {
-    transform: scale(1.02);
+    transform: scale(1.08);
   }
 
   .focus-verdict .auction-scene {
-    transform: scale(1.01);
+    transform: scale(1.03);
   }
 
   .table-space {
@@ -3012,23 +3012,23 @@ input {
 }
 
 .focus-opponent-0 .auction-scene {
-  transform: scale(1.11);
-  transform-origin: 18% 22%;
+  transform: scale(1.28);
+  transform-origin: 17% 26%;
 }
 
 .focus-opponent-1 .auction-scene {
-  transform: scale(1.12);
-  transform-origin: 50% 19%;
+  transform: scale(1.3);
+  transform-origin: 50% 25%;
 }
 
 .focus-opponent-2 .auction-scene {
-  transform: scale(1.11);
-  transform-origin: 82% 22%;
+  transform: scale(1.28);
+  transform-origin: 83% 26%;
 }
 
 .focus-lot .auction-scene {
-  transform: scale(1.07);
-  transform-origin: 50% 43%;
+  transform: scale(1.27);
+  transform-origin: 50% 44%;
 }
 
 .focus-opponent-0 .opponent:not(.opponent-0),
@@ -3164,11 +3164,11 @@ input {
   .focus-opponent-0 .auction-scene,
   .focus-opponent-1 .auction-scene,
   .focus-opponent-2 .auction-scene {
-    transform: scale(1.035);
+    transform: scale(1.12);
   }
 
   .focus-lot .auction-scene {
-    transform: scale(1.025);
+    transform: scale(1.08);
   }
 
   .inspect-card {
@@ -3413,17 +3413,10 @@ input {
     radial-gradient(ellipse at 50% 42%, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.42) 78%);
 }
 
-/* Object-led focus: the focal object lifts, the scene holds still.
-   No more whole-scene camera scaling. */
-.focus-chair .auction-scene,
-.focus-envelope .auction-scene,
-.focus-verdict .auction-scene,
-.focus-lot .auction-scene,
-.focus-opponent-0 .auction-scene,
-.focus-opponent-1 .auction-scene,
-.focus-opponent-2 .auction-scene {
-  transform: none;
-}
+/* Camera + object-led focus compose: the scene scale moves the eye to the
+   focal region (the push-in the judges asked for), while the focal object
+   itself lifts with ring and shadow inside that frame. Reinstated after the
+   object-only pass read as static in capture and playtest. */
 
 .focus-lot .lot-tag {
   z-index: 20;
@@ -4204,5 +4197,707 @@ input {
   .ritual-opening .opening-row {
     align-content: flex-start;
     padding-top: 7vh;
+  }
+}
+
+/* ============================================================
+   THE LIVING ROOM — motion as the fifth wall
+   The room never sits still: the backdrop breathes, candlelight
+   plays across the masks, and the opponents react to the game.
+   All motion is transform/opacity/filter only; reduced-motion
+   users get stillness via the global kill-switch above.
+   ============================================================ */
+
+/* --- the room itself drifts, very slowly, like breath --- */
+@keyframes room-breathe {
+  0%   { transform: scale(1.02) translate(0%, 0%); }
+  50%  { transform: scale(1.055) translate(-0.6%, -0.4%); }
+  100% { transform: scale(1.02) translate(0%, 0%); }
+}
+
+.backdrop-wide {
+  animation: room-breathe 26s ease-in-out infinite;
+  transform-origin: 50% 55%;
+  will-change: transform;
+}
+
+/* --- candlelight flicker: warm light that never quite settles --- */
+@keyframes candle-flicker {
+  0%, 100% { opacity: 0.55; }
+  8%       { opacity: 0.62; }
+  21%      { opacity: 0.5; }
+  34%      { opacity: 0.66; }
+  47%      { opacity: 0.54; }
+  63%      { opacity: 0.6; }
+  79%      { opacity: 0.52; }
+  91%      { opacity: 0.64; }
+}
+
+.candle-haze {
+  animation: candle-flicker 7.3s linear infinite;
+}
+
+/* warm flicker playing across each portrait, staggered so the
+   room reads as one shared candlelit space, not three copies */
+.opponent .mask-frame::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  z-index: 2;
+  background: radial-gradient(ellipse 90% 65% at 50% 18%, rgba(255, 190, 92, 0.16), transparent 70%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: candle-flicker 5.9s linear infinite;
+}
+
+.opponent-1 .mask-frame::before { animation-delay: -2.1s; animation-duration: 6.7s; }
+.opponent-2 .mask-frame::before { animation-delay: -4.4s; animation-duration: 5.3s; }
+
+/* --- the masks are alive: breathing + slow regard --- */
+@keyframes portrait-life {
+  0%   { transform: scale(1.03) translate(0%, 0%) rotate(0deg); }
+  25%  { transform: scale(1.055) translate(0.7%, -0.5%) rotate(0.25deg); }
+  50%  { transform: scale(1.04) translate(0%, 0.4%) rotate(0deg); }
+  75%  { transform: scale(1.06) translate(-0.6%, -0.3%) rotate(-0.2deg); }
+  100% { transform: scale(1.03) translate(0%, 0%) rotate(0deg); }
+}
+
+.mask-frame img {
+  animation: portrait-life 11s ease-in-out infinite;
+  will-change: transform;
+}
+
+.opponent-1 .mask-frame img { animation-delay: -3.7s; animation-duration: 12.5s; }
+.opponent-2 .mask-frame img { animation-delay: -7.2s; animation-duration: 9.8s; }
+
+/* --- reactions: the table answers the game --- */
+
+/* a sealed opponent settles back, satisfied — their business is done */
+.opponent.is-sealed .mask-frame img {
+  filter: saturate(0.8) contrast(1.05) brightness(0.82);
+}
+
+/* the winner swells — barely, but the candlelight favors them */
+@keyframes winner-glow {
+  0%, 100% { box-shadow: inset 0 -1.4rem 2.2rem rgba(0,0,0,0.72), 0 0 0 0.32rem rgba(0,0,0,0.16), 0 0 2.2rem rgba(232, 199, 118, 0.28); }
+  50%      { box-shadow: inset 0 -1.4rem 2.2rem rgba(0,0,0,0.72), 0 0 0 0.32rem rgba(0,0,0,0.16), 0 0 3.4rem rgba(232, 199, 118, 0.45); }
+}
+
+.opponent.is-winner .mask-frame {
+  animation: winner-glow 3.8s ease-in-out infinite;
+  border-color: rgba(232, 199, 118, 0.55);
+}
+
+.opponent.is-winner .mask-frame img {
+  filter: saturate(1.02) contrast(1.08) brightness(0.98);
+}
+
+/* losers recoil — a slight turn away, the light leaving them */
+.opponent.is-loser {
+  filter: drop-shadow(0 1.2rem 1.3rem rgba(0, 0, 0, 0.58)) saturate(0.6);
+}
+
+.opponent.is-loser .mask-frame {
+  transform: rotate(-3.2deg) translateY(0.55rem) scale(0.96);
+  transition: transform 1.6s cubic-bezier(0.25, 0.7, 0.2, 1);
+}
+
+.opponent.is-loser .mask-frame img {
+  filter: saturate(0.5) contrast(1.0) brightness(0.62);
+  animation: none;
+  transform: scale(1.02);
+}
+
+.opponent-0.is-loser .mask-frame { transform: rotate(3.2deg) translateY(0.55rem) translateX(-0.4rem) scale(0.96); }
+.opponent-2.is-loser .mask-frame { transform: rotate(-3.2deg) translateY(0.55rem) translateX(0.4rem) scale(0.96); }
+
+/* speaking: the mask leans into its line — rhythmic emphasis
+   while the voice clip plays */
+@keyframes speaking-life {
+  0%, 100% { transform: scale(1.02) rotate(0deg); }
+  30%      { transform: scale(1.06) rotate(0.7deg); }
+  60%      { transform: scale(1.03) rotate(-0.4deg); }
+}
+
+.opponent.is-speaking {
+  z-index: 6;
+}
+
+.opponent.is-speaking .mask-frame {
+  animation: speaking-life 1.15s ease-in-out infinite;
+  border-color: rgba(242, 221, 178, 0.72);
+  box-shadow:
+    inset 0 -1.4rem 2.2rem rgba(0, 0, 0, 0.72),
+    0 0 0 0.32rem rgba(0, 0, 0, 0.16),
+    0 0 2.8rem rgba(242, 221, 178, 0.34);
+}
+
+.opponent.is-speaking .mask-frame img {
+  filter: saturate(1.05) contrast(1.1) brightness(1.0);
+}
+
+/* focus states: when the camera pushes into a mask, it notices you —
+   the breathing quiets into a steady regard */
+.focus-opponent-0 .opponent-0 .mask-frame img,
+.focus-opponent-1 .opponent-1 .mask-frame img,
+.focus-opponent-2 .opponent-2 .mask-frame img {
+  animation-duration: 17s;
+  filter: saturate(1.0) contrast(1.08) brightness(0.96);
+}
+
+/* ============================================================
+   COLD OPEN — first-visit framing + first-bid guidance
+   One read, then the room teaches. Never shown twice.
+   ============================================================ */
+
+.welcome-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 1.2rem;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 40%, rgba(9, 4, 3, 0.42), rgba(5, 2, 2, 0.88) 78%);
+  animation: veil-in 640ms ease-out;
+}
+
+@keyframes veil-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes welcome-rise {
+  from { opacity: 0; transform: translateY(1.1rem) scale(0.985); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.welcome-card {
+  width: min(34rem, 100%);
+  padding: 1.7rem 1.9rem 1.5rem;
+  text-align: center;
+  animation: welcome-rise 720ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms backwards;
+  box-shadow:
+    0 2.2rem 4.5rem rgba(0, 0, 0, 0.75),
+    0 0 5rem rgba(232, 199, 118, 0.09);
+}
+
+.welcome-kicker {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: rgba(140, 96, 52, 0.85);
+  margin-bottom: 0.55rem;
+}
+
+.welcome-title {
+  margin: 0 0 1.05rem;
+  font-family: 'Cormorant Garamond', 'Cormorant', serif;
+  font-size: clamp(1.9rem, 4.6vw, 2.7rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #3a1c10;
+}
+
+.welcome-line {
+  margin: 0 0 0.72rem;
+  font-size: 0.98rem;
+  line-height: 1.52;
+  color: #46281a;
+}
+
+.welcome-line strong {
+  color: #2c1409;
+}
+
+.welcome-line.is-thesis {
+  padding: 0.6rem 0.8rem;
+  margin: 0.9rem 0;
+  background: rgba(140, 32, 24, 0.07);
+  border-left: 2px solid rgba(140, 32, 24, 0.5);
+  font-style: italic;
+  text-align: left;
+}
+
+.welcome-goal {
+  margin: 0.9rem 0 1.15rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+  color: rgba(140, 96, 52, 0.95);
+}
+
+.welcome-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* --- first-bid coach mark: the one hint a cold player needs --- */
+@keyframes coach-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 165, 76, 0.55); }
+  50%      { box-shadow: 0 0 0 0.45rem rgba(212, 165, 76, 0); }
+}
+
+.coach-mark {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+  padding: 0.5rem 0.75rem 0.55rem;
+  margin-bottom: 0.5rem;
+  background: rgba(212, 165, 76, 0.1);
+  border: 1px solid rgba(212, 165, 76, 0.4);
+  border-radius: 0.3rem;
+  text-align: left;
+}
+
+.coach-mark strong {
+  font-size: 0.86rem;
+  color: #f2ddb2;
+}
+
+.coach-mark span {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: rgba(242, 221, 178, 0.78);
+}
+
+.coach-mark em {
+  color: #f2ddb2;
+  font-style: normal;
+  text-decoration: underline dotted rgba(242, 221, 178, 0.5);
+}
+
+.bid-blank.is-coached {
+  animation: coach-pulse 1.8s ease-in-out infinite;
+  border-radius: 0.25rem;
+}
+
+@media (max-width: 700px) {
+  .coach-mark {
+    padding: 0.34rem 0.6rem 0.38rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .coach-mark strong {
+    font-size: 0.78rem;
+  }
+
+  .coach-mark span {
+    font-size: 0.68rem;
+    line-height: 1.35;
+  }
+
+  .welcome-card {
+    padding: 1.25rem 1.1rem 1.1rem;
+  }
+
+  .welcome-line {
+    font-size: 0.9rem;
+  }
+
+  .welcome-actions .wax-button {
+    width: 100%;
+  }
+}
+
+/* coach-mark sits above the dock row, full width of the dock inner */
+.coach-mark {
+  margin: 0 0 0.45rem;
+}
+
+/* ============================================================
+   the game verbs — tells, evidence, the knife, the accusation
+   ============================================================ */
+
+/* --- tells: behavior leaks the envelope. Stillness, hunger,
+   worry, and the box-lean each read differently at a glance --- */
+
+/* donna hungry: the fan works fast — a quick hot shimmer */
+@keyframes tell-fan-fast-life {
+  0%, 100% { transform: scale(1.04) translate(0%, 0%) rotate(0deg); filter: brightness(0.95) saturate(1.05); }
+  50%      { transform: scale(1.065) translate(0.5%, -0.9%) rotate(0.5deg); filter: brightness(1.08) saturate(1.15); }
+}
+.opponent.tell-fan-fast .mask-frame img {
+  animation: tell-fan-fast-life 2.6s ease-in-out infinite;
+}
+.opponent.tell-fan-fast .mask-frame {
+  border-color: rgba(215, 173, 82, 0.5);
+}
+
+/* donna cold: the fan barely moves — the room dims on her */
+.opponent.tell-fan-slow .mask-frame img {
+  animation: portrait-life 16s ease-in-out infinite;
+  filter: saturate(0.72) brightness(0.8);
+}
+
+/* the count certain: a settled, almost unnatural stillness */
+.opponent.tell-cuff-steady .mask-frame img {
+  animation: none;
+  transform: scale(1.03);
+  filter: contrast(1.06) brightness(0.94);
+}
+
+/* the count unsure: a small recurring worry — tilt and return */
+@keyframes tell-wax-worry-life {
+  0%, 72%, 100% { transform: scale(1.03) rotate(0deg); }
+  78%           { transform: scale(1.03) rotate(1.4deg); }
+  85%           { transform: scale(1.03) rotate(-1.0deg); }
+  92%           { transform: scale(1.03) rotate(0.5deg); }
+}
+.opponent.tell-wax-worry .mask-frame img {
+  animation: tell-wax-worry-life 4.4s ease-in-out infinite;
+}
+
+/* gobbo hungry for paper: he leans toward the table's center */
+.opponent.tell-box-lean .mask-frame {
+  transform: rotate(-2.2deg) translateY(0.35rem) translateX(0.5rem);
+  transition: transform 2s ease;
+}
+.opponent.tell-box-lean .mask-frame img {
+  filter: brightness(0.9) saturate(0.95);
+}
+.opponent-2.tell-box-lean .mask-frame {
+  transform: rotate(2.2deg) translateY(0.35rem) translateX(-0.5rem);
+}
+
+/* gobbo honest for once: receded, distant, upright */
+.opponent.tell-hood-recoil .mask-frame {
+  transform: translateY(-0.35rem) scale(0.97);
+  transition: transform 2s ease;
+}
+.opponent.tell-hood-recoil .mask-frame img {
+  filter: saturate(0.65) brightness(0.78);
+}
+
+/* the room attends: while you write, the masks watch you write */
+.opponent.is-attentive .mask-frame {
+  border-color: rgba(242, 196, 109, 0.4);
+  transition: border-color 1.2s ease;
+}
+
+/* the gaze sweep during knife work — eyes catch the candle */
+.opponent.is-gazing .mask-frame {
+  border-color: rgba(242, 196, 109, 0.85);
+  box-shadow:
+    inset 0 -1.4rem 2.2rem rgba(0, 0, 0, 0.72),
+    0 0 0 0.32rem rgba(0, 0, 0, 0.16),
+    0 0 2.6rem rgba(242, 196, 109, 0.5);
+}
+.opponent.is-gazing .mask-frame img {
+  filter: brightness(1.06) saturate(1.05);
+}
+
+/* --- the crack: evidence that never lies --- */
+.wax-crackline {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  width: 1.35rem;
+  height: 0.16rem;
+  transform: translateX(-50%) rotate(24deg);
+  background: linear-gradient(90deg, transparent 0%, rgba(20, 4, 6, 0.95) 18%, rgba(20, 4, 6, 0.95) 82%, transparent 100%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.wax-crackline::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  top: -0.18rem;
+  width: 0.5rem;
+  height: 0.13rem;
+  transform: rotate(-52deg);
+  background: rgba(20, 4, 6, 0.9);
+  border-radius: 50%;
+}
+.envelope-object.has-crack .wax-seal {
+  filter: brightness(0.92);
+}
+
+/* --- the interlude: accusation row --- */
+.accuse-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.2rem 0.1rem;
+}
+.accuse-label {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--paper-dim);
+  font-size: 0.86rem;
+  letter-spacing: 0.02em;
+}
+.accuse-button {
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  color: var(--paper);
+  background: rgba(28, 7, 9, 0.55);
+  border: 1px solid rgba(141, 104, 43, 0.45);
+  border-radius: 999px;
+  padding: 0.28rem 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+.accuse-button:hover {
+  border-color: rgba(215, 173, 82, 0.8);
+}
+.accuse-button.has-evidence {
+  border-color: rgba(156, 36, 55, 0.75);
+  color: #f0c9c9;
+}
+.accuse-button.is-armed {
+  background: rgba(156, 36, 55, 0.32);
+  border-color: rgba(156, 36, 55, 0.95);
+  color: #f6dfdf;
+}
+
+/* --- the knife --- */
+.interlude .dock-copy em {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--paper-dim);
+  margin-top: 0.2rem;
+}
+.forged-note {
+  align-self: center;
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--paper-dim);
+  font-size: 0.86rem;
+  padding: 0 0.6rem;
+}
+.knife-work .dock-copy strong { color: #f0d8c0; }
+.knife-targets {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.knife-target {
+  font-family: var(--serif);
+  font-size: 0.9rem;
+  color: var(--paper);
+  background: rgba(7, 29, 25, 0.5);
+  border: 1px solid rgba(141, 104, 43, 0.5);
+  border-radius: 0.3rem;
+  padding: 0.32rem 0.8rem;
+  cursor: pointer;
+}
+.knife-target:hover:not(:disabled) { border-color: rgba(215, 173, 82, 0.85); }
+.knife-target.is-chosen {
+  border-color: var(--crimson);
+  background: rgba(156, 36, 55, 0.22);
+}
+.knife-target:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.knife-write {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-family: var(--serif);
+  color: var(--paper);
+  font-size: 1.05rem;
+}
+.bid-blank.small input {
+  width: 7.5rem;
+  background: rgba(234, 219, 184, 0.08);
+  border: none;
+  border-bottom: 1px solid rgba(215, 173, 82, 0.55);
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  padding: 0.15rem 0.35rem;
+  text-align: center;
+}
+.knife-hold-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.knife-hold {
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  color: #f2d8c8;
+  background: linear-gradient(180deg, rgba(90, 16, 26, 0.85), rgba(58, 11, 19, 0.9));
+  border: 1px solid rgba(156, 36, 55, 0.85);
+  border-radius: 0.35rem;
+  padding: 0.5rem 1.1rem;
+  cursor: pointer;
+  user-select: none;
+  touch-action: none;
+}
+.knife-hold:disabled { opacity: 0.35; cursor: not-allowed; }
+.knife-hold.is-burning {
+  animation: knife-burn 0.4s ease-in-out infinite;
+}
+@keyframes knife-burn {
+  0%, 100% { box-shadow: 0 0 0.5rem rgba(156, 36, 55, 0.3); }
+  50%      { box-shadow: 0 0 1.4rem rgba(220, 60, 70, 0.75); }
+}
+.knife-progress {
+  flex: 1 1 8rem;
+  max-width: 14rem;
+  height: 0.5rem;
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(141, 104, 43, 0.4);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.knife-progress i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #7c1d2a, #c8843c);
+  transition: width 0.1s linear;
+}
+.knife-progress i.is-exposed {
+  background: linear-gradient(90deg, #c12a3a, #e25454);
+}
+.knife-gaze {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+}
+.gaze-eye {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: rgba(234, 219, 184, 0.16);
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+.gaze-eye.is-hot {
+  background: #f2c46d;
+  box-shadow: 0 0 0.7rem rgba(242, 196, 109, 0.9);
+}
+.knife-hint {
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--paper-dim);
+  font-size: 0.85rem;
+}
+
+/* --- the player-driven opening --- */
+.opening-envelope.is-awaiting {
+  cursor: pointer;
+}
+.opening-envelope.is-awaiting .ritual-envelope {
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+.opening-envelope.is-awaiting:hover .ritual-envelope,
+.opening-envelope.is-awaiting:focus-visible .ritual-envelope {
+  transform: translateY(-0.6rem) scale(1.04);
+  filter: brightness(1.12);
+}
+.opening-envelope.is-opened {
+  cursor: default;
+}
+.opening-hint {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.8rem;
+  color: rgba(234, 219, 184, 0.0);
+  letter-spacing: 0.04em;
+  transition: color 0.3s ease;
+}
+.opening-envelope.is-awaiting:hover .opening-hint,
+.ritual-opening.is-interactive .opening-envelope.is-awaiting:first-of-type .opening-hint {
+  color: rgba(234, 219, 184, 0.72);
+}
+.opening-bid.is-void s {
+  opacity: 0.55;
+}
+.opening-bid.is-void em {
+  display: inline-block;
+  margin-left: 0.3rem;
+  font-size: 0.62em;
+  color: #e25454;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.opening-all {
+  position: absolute;
+  bottom: 4.5vh;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.85rem;
+  color: rgba(234, 219, 184, 0.5);
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(234, 219, 184, 0.25);
+  cursor: pointer;
+  padding: 0.15rem 0.2rem;
+}
+.opening-all:hover { color: rgba(234, 219, 184, 0.85); }
+
+/* --- verdict: events, reads, epilogue --- */
+.verdict-events {
+  margin: 0.55rem 0 0.15rem;
+}
+.event-line {
+  margin: 0.3rem 0;
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  line-height: 1.35;
+}
+.event-line.is-bad { color: #8c1f2e; }
+.event-line.is-good { color: #1e5c3a; }
+.event-line.is-sharp { color: #7a4d12; font-style: italic; }
+.verdict-reads {
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgba(141, 104, 43, 0.3);
+}
+.read-line {
+  margin: 0.24rem 0;
+  font-family: var(--serif);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: #4a3626;
+}
+.read-line b { color: var(--paper-ink); }
+.read-line em { color: #8c1f2e; }
+.verdict-fines-note {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.88rem;
+  color: #4a3626;
+  margin: 0.35rem 0 0;
+}
+.evening-epilogue {
+  margin: 0.6rem 0;
+  padding: 0.55rem 0.7rem;
+  background: rgba(28, 7, 9, 0.4);
+  border: 1px solid rgba(141, 104, 43, 0.35);
+  border-radius: 0.3rem;
+}
+.epilogue-line {
+  margin: 0.35rem 0;
+  font-family: var(--serif);
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--paper-ink);
+}
+.epilogue-line.is-bad { color: #8c1f2e; }
+.epilogue-line.is-sharp { color: #7a4d12; font-style: italic; }
+.evening-epilogue {
+  background: rgba(141, 104, 43, 0.12);
+}
+
+/* reduced motion: stillness is honest too */
+@media (prefers-reduced-motion: reduce) {
+  .opponent.tell-fan-fast .mask-frame img,
+  .opponent.tell-wax-worry .mask-frame img {
+    animation: none;
   }
 }
