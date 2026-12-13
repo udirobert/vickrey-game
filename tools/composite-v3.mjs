@@ -78,7 +78,7 @@ inputs.push('-i', take);
 
 const fc = hasVideo
   ? `[0:v][1:v]overlay=0:0:enable='lt(t,10)'[va];` +
-    `[va][2:v]overlay=28:792:enable='gte(t,10)'[vout];` +
+    `[va][2:v]overlay=260:800:enable='gte(t,10)'[vout];` +
     `[0:a]volume=0.55[bed];` +
     `[3:a]atrim=start=${offsetSecs},asetpts=PTS-STARTPTS,aresample=48000[voice];` +
     `[voice][bed]amix=inputs=2:duration=first:weights='1 0.55'[aout]`
