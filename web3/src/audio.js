@@ -171,6 +171,31 @@ export function playVoiceSequence(names) {
   playVoice(first, { onended: () => { if (rest.length) setTimeout(() => playVoiceSequence(rest), 650); } });
 }
 
+// play runtime-generated audio (arraybuffer) through the voice bus —
+// same ducking, same speech announcements as prebaked lines
+export async function playVoiceData(name, data, { onended } = {}) {
+  const ctx = ensureContext();
+  if (!ctx || state.muted) { onended?.(); return; }
+  try {
+    const buf = await ctx.decodeAudioData(data.slice(0));
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.connect(state.buses.voice.volume);
+    duckMusic(0.42, Math.max(1.2, buf.duration * 0.7));
+    state.activeVoices += 1;
+    announceSpeech(name, true);
+    src.onended = () => {
+      state.activeVoices = Math.max(0, state.activeVoices - 1);
+      src.disconnect();
+      announceSpeech(name, false);
+      onended?.();
+    };
+    src.start();
+  } catch {
+    onended?.();
+  }
+}
+
 export function startAmbient() {
   const ctx = ensureContext();
   if (!ctx || state.musicStarted) return;

@@ -1,5 +1,23 @@
 [
  {
+  "name": "clerk-returning-generic",
+  "kind": "voice",
+  "dur": 4.58,
+  "lufs": -19.26,
+  "tp": -3.2,
+  "peak": -3.202934,
+  "status": "ok"
+ },
+ {
+  "name": "clerk-signed-generic",
+  "kind": "voice",
+  "dur": 4.56,
+  "lufs": -19.06,
+  "tp": -2.38,
+  "peak": -2.379529,
+  "status": "ok"
+ },
+ {
   "name": "donna-glory",
   "kind": "voice",
   "dur": 3.5,

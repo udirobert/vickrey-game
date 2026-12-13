@@ -225,6 +225,28 @@
    },
    "path": "/tmp/vickrey-audio/gen/table-ambient.mp3",
    "status": 200
+  },
+  "clerk-signed-generic": {
+   "hash": "e7414ab4d29f93ec",
+   "kind": "voice",
+   "spec": {
+    "voice": "zcAOhNBS3c14rBihAFp1",
+    "text": "Hm. A name the stairwells can carry. The book will remember.",
+    "char": "clerk"
+   },
+   "path": "/tmp/vickrey-audio/gen/clerk-signed-generic.mp3",
+   "status": 200
+  },
+  "clerk-returning-generic": {
+   "hash": "f7cad2d8576c6f71",
+   "kind": "voice",
+   "spec": {
+    "voice": "zcAOhNBS3c14rBihAFp1",
+    "text": "Ah. A returning hand. The patrons remember you. Take your chair.",
+    "char": "clerk"
+   },
+   "path": "/tmp/vickrey-audio/gen/clerk-returning-generic.mp3",
+   "status": 200
   }
  }
 }

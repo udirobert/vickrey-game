@@ -12,6 +12,7 @@ import reliquaryArtUrl from '../../art/lots/reliquary.webp';
 import clockArtUrl from '../../art/lots/clock.webp';
 import { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual, playOpeningRitualInteractive, playPerfectOpeningInteractive } from './ritual.js';
 import { loadCareer, saveCareer, recordPracticeEvening, recordSealResult, reputationTier, clerkWelcome } from './career.js';
+import { speakClerk, prefetchClerkLine } from './clerk-voice.js';
 import { tonightKey, tonightOrdering, rngForRound, featuredChainLotId, stairwellGossip } from './tonight.js';
 import { eveningTestimony, sealTestimony } from './testimony.js';
 import { unlockAudio, startAmbient, playVoiceSequence, clipsForReactions, toggleMuted, isMuted, audioDebug, playSfx } from './audio.js';
@@ -997,6 +998,22 @@ function describeSeat(data, index) {
   return { character, seat, cipher, isOpen, isUser, hasBid, isWinner, name, status };
 }
 
+// the clerk's voice — live when the service is up, prebaked when not.
+// prefetch starts at boot so generation latency is hidden behind arrival.
+if (state.career?.name && state.career?.evenings >= 1) {
+  prefetchClerkLine('returning', state.career.name);
+}
+
+let clerkGreetedThisSession = false;
+function greetReturningPlayer() {
+  if (clerkGreetedThisSession) return;
+  const career = state.career;
+  if (!career?.name || !(career.evenings >= 1)) return;
+  clerkGreetedThisSession = true;
+  // a beat after the room sounds, so the line lands in the ambience
+  setTimeout(() => speakClerk('returning', career.name), 1400);
+}
+
 function welcomeVisible() {
   if (state.welcomeDismissed) return false;
   try {
@@ -1786,6 +1803,7 @@ async function connectWallet() {
     addLog(`wallet seated ${shortAddress(state.account)}`);
     unlockAudio();
     startAmbient();
+    greetReturningPlayer();
     await refreshLots();
   } catch (error) {
     state.phase = 'disconnected';
@@ -2148,6 +2166,7 @@ function startPractice() {
   addLog('practice evening opened locally — three commissions, paper seals, no chain');
   unlockAudio();
   startAmbient();
+  greetReturningPlayer();
   render();
 }
 
@@ -2368,6 +2387,10 @@ app.addEventListener('click', async (event) => {
       state.career = { ...state.career, name };
       saveCareer(state.career);
       render();
+      // the clerk reads the new signature aloud — live voice says the
+      // actual name; the prebaked line is the seamless fallback
+      setTimeout(() => speakClerk('signed', name), 900);
+      prefetchClerkLine('returning', name);
     }
   }
   if (action === 'copy-testimony') {
