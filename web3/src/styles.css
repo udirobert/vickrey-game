@@ -4672,6 +4672,31 @@ input {
   filter: brightness(0.92);
 }
 
+/* --- the interlude: verbs carry their stakes, one line each --- */
+.verb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.22rem;
+}
+
+.verb-stakes {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  color: rgba(234, 219, 184, 0.6);
+  text-align: center;
+  max-width: 15rem;
+}
+
+.accuse-stakes {
+  flex-basis: 100%;
+  text-align: left;
+  max-width: none;
+  padding-top: 0.15rem;
+}
+
 /* --- the interlude: accusation row --- */
 .accuse-row {
   display: flex;
@@ -4818,19 +4843,51 @@ input {
 }
 .knife-gaze {
   display: flex;
-  gap: 0.55rem;
+  gap: 0.45rem;
   align-items: center;
 }
-.gaze-eye {
-  width: 0.55rem;
-  height: 0.55rem;
-  border-radius: 50%;
-  background: rgba(234, 219, 184, 0.16);
-  transition: background 0.18s ease, box-shadow 0.18s ease;
+.gaze-label {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.72rem;
+  color: rgba(234, 219, 184, 0.55);
+  margin-right: 0.1rem;
 }
+
+/* the eyes of the room: almond lids that open gold when watching.
+   cold = a sleeping slit; hot = the lid opens, the iris catches candlelight */
+.gaze-eye {
+  position: relative;
+  width: 1.05rem;
+  height: 0.42rem;
+  border-radius: 50% / 60%;
+  border: 1px solid rgba(234, 219, 184, 0.28);
+  background: rgba(20, 8, 5, 0.5);
+  transform: scaleY(0.42);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.gaze-eye i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.34rem;
+  height: 0.34rem;
+  border-radius: 50%;
+  background: rgba(234, 219, 184, 0.25);
+  transform: translate(-50%, -50%) scale(0.4);
+  transition: background 0.22s ease, transform 0.22s ease;
+}
+
 .gaze-eye.is-hot {
+  transform: scaleY(1);
+  border-color: rgba(242, 196, 109, 0.95);
+  box-shadow: 0 0 0.65rem rgba(242, 196, 109, 0.75);
+}
+
+.gaze-eye.is-hot i {
   background: #f2c46d;
-  box-shadow: 0 0 0.7rem rgba(242, 196, 109, 0.9);
+  transform: translate(-50%, -50%) scale(1);
 }
 .knife-hint {
   font-family: var(--serif);

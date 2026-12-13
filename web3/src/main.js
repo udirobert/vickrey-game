@@ -1070,7 +1070,7 @@ function renderWelcome() {
             <span>losing seals <strong>never open</strong> — ever</span>
           </div>
         </div>
-        <p class="welcome-goal">three lots an evening · the patrons are watching</p>
+        <p class="welcome-goal">three lots an evening · the patrons are watching · paper opens every envelope — that is the lesson</p>
         <div class="welcome-actions">
           <button class="wax-button" data-action="welcome-practice">Practice free — paper table</button>
           <button class="wax-button secondary" data-action="welcome-enter">Just let me look around</button>
@@ -1377,7 +1377,7 @@ function renderInterlude(data) {
         <div class="dock-copy">
           <span>the knife · forbidden</span>
           <strong>Choose an envelope. Rewrite what it holds.</strong>
-          <em>Press and hold the envelope to work. The room watches in turns — release when eyes are on you. Caught-handed, you are ruined for the round.</em>
+          <em>Press and hold to work — release the instant an eye opens on you. Caught-handed: your bid is struck and the house fines you 14d and more. Unseen: their envelope opens to your number.</em>
         </div>
         <div class="knife-targets">
           ${RIVALS.map((rival, index) => `
@@ -1393,7 +1393,10 @@ function renderInterlude(data) {
           <div class="knife-hold-wrap">
             <button class="knife-hold" data-knife-hold ${state.knifeBidValid ? '' : 'disabled'}>HOLD — work the knife</button>
             <div class="knife-progress" aria-hidden="true"><i style="width: 0%"></i></div>
-            <div class="knife-gaze" aria-hidden="true">${RIVALS.map((r) => `<span class="gaze-eye" data-eye="${r.id}"></span>`).join('')}</div>
+            <div class="knife-gaze" role="note" aria-label="The eyes of the room — lit means watching">
+              <span class="gaze-label">the eyes</span>
+              ${RIVALS.map((r) => `<span class="gaze-eye" data-eye="${r.id}"><i></i></span>`).join('')}
+            </div>
           </div>
         ` : '<div class="knife-hint">the winner pays what the runner-up wrote — choose well</div>'}
         <button class="wax-button quiet" data-action="knife-close">Put the knife away</button>
@@ -1409,12 +1412,19 @@ function renderInterlude(data) {
           <strong>Your paper envelope rests on the table.</strong>
           <em>${state.practiceSeries.round === 0 && !forged && !accusation ? 'Paper keeps no secrets well. Watch the room — then decide what you dare.' : 'The envelopes wait. So do the eyes.'}</em>
         </div>
-        <button class="wax-button" data-action="practice-close">Call the close</button>
-        ${!forged ? '<button class="wax-button secondary knife-open" data-action="knife-open">The knife</button>' : '<span class="forged-note">the knife has done its work</span>'}
+        <div class="verb">
+          <button class="wax-button" data-action="practice-close">Call the close</button>
+          <small class="verb-stakes">ends the round — every envelope opens, every deed is weighed</small>
+        </div>
+        ${!forged ? `<div class="verb">
+          <button class="wax-button secondary knife-open" data-action="knife-open">The knife</button>
+          <small class="verb-stakes">rewrite one envelope — caught, your bid is struck and the house fines you</small>
+        </div>` : '<span class="forged-note">the knife has done its work</span>'}
       </div>
       <div class="accuse-row" role="group" aria-label="Accuse a rival of tampering">
         <span class="accuse-label">name a cheat${accusation ? ' — the clerk will verify that one envelope at the close' : ''}:</span>
         ${rivalButtons}
+        <small class="verb-stakes accuse-stakes">one naming only · proven right, his bid is void and the house pays you 10d · wrong, it costs you 8d — and he remembers</small>
       </div>
     </div>
   `;
@@ -1596,7 +1606,16 @@ function renderEveningCloseCard() {
   `;
 }
 
+// ?clean — measuring mode for user tests: suppresses the answer-key coaching
+// so comprehension questions measure the game, not the hint. The rule placard
+// and welcome facts stay (they state rules, not strategy); the coach-mark's
+// "honesty is the winning move" is the key that contaminates.
+const CLEAN_MODE = (() => {
+  try { return new URLSearchParams(window.location.search).has('clean'); } catch { return false; }
+})();
+
 function firstSealGuidance() {
+  if (CLEAN_MODE) return false;
   try {
     return !localStorage.getItem('vickrey-has-sealed');
   } catch {
