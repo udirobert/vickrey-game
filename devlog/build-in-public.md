@@ -42,21 +42,24 @@ unusually photogenic.
 
 ### post-01 — the hero video (READY — `media/hero-video.mp4`, 35s, 1080×1080)
 
-X/TikTok/YouTube copy:
+**Posted copy** (final, both platforms — no entry link needed in copy;
+posts link to the entry automatically at registration):
 
 ```
 every lot in our auction game was a flat engraving — until tonight.
-
-image-to-3d in @meshyai, 220MB of raw scans compressed to 2MB, and now you
-can turn every object in your hands before you bid on it.
-
-the engraving is the catalogue plate. the model is the artifact.
-
-#ZAxisAwards [ENTRY-LINK] #ad
+image-to-3d in @MeshyAI, compressed 105x — and now you hold the object
+in your hands before you bid.
+play: vickrey-perfect-seal.snapflip.workers.dev
+#ZAxisAwards #ad
 ```
 
 Notes: music is the game's own ElevenLabs-generated ambient bed — cleared
-(AI-generated, owned). No third-party IP in frame.
+(AI-generated, owned). Narration is the clerk's own ElevenLabs voice.
+TikTok additionally carries the platform's branded-content disclosure
+(toggled on, "Branded content" selected) and the AI-generated-content label —
+the rules accept `#ad` OR the platform label; we carry both.
+Final video: `media/hero40-narrated.mp4` — 42.6s (the 35s first cut was
+below the 40s registration floor — caught from the miseenmosh post-mortem).
 
 ### post-02 — the compression war (draft — needs assembly)
 
@@ -73,7 +76,8 @@ the hardest input class for image-to-3d. One looping clip, minimal copy.
 
 | post | platform | url | registered | status |
 |------|----------|-----|------------|--------|
-| 01   | —        | —   | no         | draft ready, unposted |
+| 01   | YouTube  | https://youtu.be/hZoM01kuKEw | no — entry not yet submitted | PUBLIC, narrated, disclosed in desc |
+| 01   | TikTok   | https://www.tiktok.com/@papajimjam/video/7718670298165546246 | no — entry not yet submitted | PUBLIC, branded-content + AIGC labels on |
 
 ## Chroma cross-use
 
@@ -82,3 +86,22 @@ explanation, screenshot, or estimated percentage"). The devlog at
 `devlog/2026-12-13-dimensional-lots.md` is the written proof; tag Meshy in
 the Chroma submission form and attach the devlog excerpt + workspace
 screenshot (`media/ws-fan.png`).
+
+## Operational discoveries (13 Dec, entry `01a26de2-3790-70e5-ac98-bfc33a6ef9db`)
+
+- Gaming track is **VIDEO REQUIRED** — YouTube/Bilibili only, validated
+  server-side at `/meshyd-api/web/v1/zaxis/videos/validate`.
+- **Brand-new YouTube videos fail validation for hours** (`video_not_found`)
+  even when oEmbed/embed/thumbnails all resolve externally. The miseenmosh
+  control video (3 days old) validated instantly — it's YouTube Data API
+  indexing lag, not the entry. Plan uploads a day ahead, or accept the wait.
+- YouTube upload wizard hard-requires the made-for-kids answer before Next
+  enables; a botched wizard leaves a draft that must be resumed via
+  "Edit draft". Visibility is changeable post-publish from the video edit
+  page (Unlisted → Public is instant).
+- TikTok web upload: caption is Draft.js — clear the auto-inserted filename
+  first. The @mention MUST be picked from the autocomplete to be a real tag.
+  "Disclose post content" expands a mandatory Your-brand/Branded-content
+  choice; posting silently no-ops until it's answered.
+- The Z-Axis entry form survives reload (draft is server-side) — when the
+  SPA state gets weird, reload the `?entry=` URL.
