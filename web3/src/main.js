@@ -2379,7 +2379,7 @@ function commitPracticeReveal(data, winnerIndex, secondPrice) {
   render();
 }
 
-window.__vickrey = { state, ensureFhevm, render, startPractice, nextPracticeLot, sealPracticeBid, closePracticeLot, openPracticeEnvelopes, audioDebug, rituals: { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual, playPerfectOpeningInteractive } };
+window.__vickrey = { state, ensureFhevm, render, startPractice, nextPracticeLot, sealPracticeBid, closePracticeLot, openPracticeEnvelopes, audioDebug, unlockAudio, startAmbient, rituals: { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual, playPerfectOpeningInteractive } };
 
 app.addEventListener('input', (event) => {
   if (event.target.id === 'knife-input') {

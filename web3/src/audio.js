@@ -43,6 +43,12 @@ function ensureContext() {
   glue.connect(limiter);
   limiter.connect(ctx.destination);
 
+  // capture tee: the mastered stream as a recordable MediaStream. Used by the
+  // trailer/pitch capture pipeline; harmless in normal play.
+  const tapDest = ctx.createMediaStreamDestination();
+  limiter.connect(tapDest);
+  window.__audioTap = () => tapDest.stream;
+
   const buses = {};
   for (const name of ['music', 'voice', 'sfx']) {
     const volume = ctx.createGain();
