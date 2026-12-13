@@ -4974,3 +4974,95 @@ input {
   border-top: 1px solid rgba(74, 54, 38, 0.25);
   padding-top: 0.4rem;
 }
+
+/* --- the patron's book: career, signing, testimony --- */
+.career-book {
+  margin: 0.9rem 0 0.6rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgba(74, 54, 38, 0.3);
+  border-radius: 4px;
+  background: rgba(255, 250, 236, 0.5);
+}
+.career-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.career-grid div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.career-grid span {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b5238;
+}
+.career-grid strong {
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  color: #3d2c1c;
+}
+.career-line {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: #4a3626;
+  margin: 0.35rem 0 0.2rem;
+}
+.career-signed {
+  font-size: 0.85rem;
+  color: #6b5238;
+  margin: 0.3rem 0 0;
+}
+.career-signed strong {
+  font-family: var(--serif);
+  color: #3d2c1c;
+}
+.name-signing {
+  margin-top: 0.5rem;
+}
+.name-signing label {
+  display: block;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.9rem;
+  color: #4a3626;
+  margin-bottom: 0.35rem;
+}
+.name-row {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.name-row input {
+  flex: 1;
+  font-family: var(--serif);
+  font-size: 1rem;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid rgba(74, 54, 38, 0.45);
+  border-radius: 3px;
+  background: rgba(255, 252, 244, 0.9);
+  color: #3d2c1c;
+}
+.name-row input:focus {
+  outline: 2px solid rgba(139, 34, 34, 0.4);
+  border-color: #8b2222;
+}
+
+/* --- stairwell gossip --- */
+.stairwell-gossip {
+  margin-top: 0.8rem;
+  padding-top: 0.55rem;
+  border-top: 1px dashed rgba(74, 54, 38, 0.3);
+}
+.gossip-line {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: #57422e;
+  margin: 0.3rem 0;
+}

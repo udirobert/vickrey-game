@@ -11,6 +11,9 @@ import fanArtUrl from '../../art/lots/fan.webp';
 import reliquaryArtUrl from '../../art/lots/reliquary.webp';
 import clockArtUrl from '../../art/lots/clock.webp';
 import { playPaperSealRitual, startCipherRitual, startWaxRitual, playOpeningRitual, playOpeningRitualInteractive, playPerfectOpeningInteractive } from './ritual.js';
+import { loadCareer, saveCareer, recordPracticeEvening, recordSealResult, reputationTier, clerkWelcome } from './career.js';
+import { tonightKey, tonightOrdering, rngForRound, featuredChainLotId, stairwellGossip } from './tonight.js';
+import { eveningTestimony, sealTestimony } from './testimony.js';
 import { unlockAudio, startAmbient, playVoiceSequence, clipsForReactions, toggleMuted, isMuted, audioDebug, playSfx } from './audio.js';
 import { RIVALS, makeMemory, dealRound, resolveRound, readingLines, FINES } from './practice-game.js';
 
@@ -106,6 +109,9 @@ const state = {
   mode: 'sepolia',
   practice: null,
   practiceSeries: { round: 0, purse: 0, history: [] },
+  career: loadCareer(),
+  eveningRecorded: false,
+  testimonyCopied: false,
   practiceMemory: makeMemory(),
   accusation: null,
   forge: null,
@@ -274,7 +280,8 @@ function formatSignedDucats(value) {
 function makePracticeTable(round = 0) {
   const nowSec = Math.floor(Date.now() / 1000);
   const practiceLots = deployment.demo.lots.filter((lot) => !lot.verification?.consumed && Number(lot.closeTime || 0) > nowSec);
-  const source = practiceLots[round % practiceLots.length] || deployment.demo.lots[0];
+  const order = tonightOrdering(practiceLots.length);
+  const source = practiceLots[order[round % practiceLots.length]] || deployment.demo.lots[0];
   const meta = {
     ...source,
     commission: practiceCommissionForRound(Number(source.estimate || 40), round),
@@ -287,7 +294,7 @@ function makePracticeTable(round = 0) {
     prestige,
     roundIdx: round,
     memory: state.practiceMemory,
-    rng: Math.random,
+    rng: rngForRound(round),
   });
   const houseBids = [deal.rivals.count.bid, deal.rivals.donna.bid, deal.rivals.gobbo.bid];
   return {
@@ -781,6 +788,14 @@ function renderPerfectVerdictCard(data, reveal, evaluation) {
   const userSeat = evaluation?.userSeat ?? -1;
   const userInLot = userSeat >= 0;
   const userWon = userInLot && reveal.winnerIndex === userSeat;
+  if (userInLot) {
+    const recordKey = `seal-${data.meta.lotId}-${reveal.winnerIndex}`;
+    if (state.sealRecordKey !== recordKey) {
+      state.sealRecordKey = recordKey;
+      state.career = recordSealResult(state.career, userWon);
+      saveCareer(state.career);
+    }
+  }
   const valuation = commissionForLot(data?.meta);
   const patron = patronForLot(data?.meta);
   const delta = userWon ? valuation - Number(reveal.secondPrice) : null;
@@ -814,6 +829,7 @@ function renderPerfectVerdictCard(data, reveal, evaluation) {
       <p class="verdict-inference">${escapeHtml(inferenceLine(data, reveal, evaluation))}</p>
       ${reaction ? `<div class="perfect-reaction"><q><b>${escapeHtml(reaction.speaker)}:</b> ${escapeHtml(reaction.line)}</q></div>` : ''}
       <div class="verdict-actions">
+        <button class="wax-button secondary" data-action="copy-seal-testimony">${state.testimonyCopied ? 'Copied — paste it anywhere' : 'Copy the testimony'}</button>
         ${evaluation?.userHasBid ? `<button class="wax-button secondary" data-action="decrypt-own" ${isBusy() ? 'disabled' : ''}>${state.phase === 'decrypting-own' ? 'Signing…' : 'Verify my bid'}</button>` : ''}
         <button class="wax-button quiet" data-action="refresh" ${isBusy() ? 'disabled' : ''}>Inspect table</button>
       </div>
@@ -1204,17 +1220,29 @@ function renderPracticeExposure(data) {
 
 function renderLedgerLots() {
   if (state.mode === 'practice') {
+    const gossip = stairwellGossip(state.career);
     return `
       <p class="ledger-hint">Practice evidence is local only — seats, bids, and the clerk's reading. No chain, no signatures, no encryption.</p>
+      <div class="stairwell-gossip" aria-label="Stairwell talk">
+        <span class="card-kicker">heard in the stairwells · tonight</span>
+        ${gossip.map((line) => `<p class="gossip-line">${escapeHtml(line)}</p>`).join('')}
+      </div>
     `;
   }
   if (!state.account) {
     return `<p class="ledger-hint">Connect Sepolia to inspect live lots.</p>`;
   }
+  const settledFacts = state.candidates
+    .filter((c) => c.lot.settled)
+    .slice(0, 3)
+    .map((c) => `Lot ${lotNumeral(c.meta.lotId)} — settled onchain. The winner and price are public decryption; the losing numbers never opened.`)
+    .map((fact) => `<p class="gossip-line">${escapeHtml(fact)}</p>`)
+    .join('');
   if (!state.candidates.length) {
     return `<p class="ledger-hint">Reading lot commitments…</p>`;
   }
   const nowSec = Math.floor(Date.now() / 1000);
+  const factsBlock = settledFacts ? `<div class="stairwell-gossip"><span class="card-kicker">facts the chain has opened</span>${settledFacts}</div>` : '';
   const visible = state.candidates.filter((candidate) =>
     candidate.meta.directed
     || candidate.userSeat >= 0
@@ -1231,6 +1259,7 @@ function renderLedgerLots() {
         </button>`;
       }).join('')}
     </div>
+    ${factsBlock}
   `;
 }
 
@@ -1406,7 +1435,7 @@ function renderPracticeDock(data) {
       ${state.practiceCompletions === 0 ? '<div class="paper-warning">Paper practice: the clerk can open every envelope. Perfect Seal cannot.</div>' : ''}
       ${state.error ? `<div class="dock-error">${escapeHtml(state.error)}</div>` : ''}
     `;
-    note = `appraisal ${data.meta.estimate}d · paper opens all`;
+    note = `tonight's table · same lots, same room, everywhere · appraisal ${data.meta.estimate}d`;
   }
 
   return { content, note };
@@ -1439,8 +1468,15 @@ function renderEpilogue(entries) {
 
 function renderEveningCloseCard() {
   const series = state.practiceSeries;
+  if (!state.eveningRecorded) {
+    state.career = recordPracticeEvening(state.career, series);
+    saveCareer(state.career);
+    state.eveningRecorded = true;
+  }
   const purse = series.purse;
   const entries = series.history;
+  const career = state.career;
+  const tier = reputationTier(career);
   const tone = purse > 0 ? 'good' : purse < 0 ? 'bad' : 'neutral';
   const patronLine = purse > 0
     ? 'The patrons are pleased. Your commissions are renewed for another evening.'
@@ -1484,7 +1520,26 @@ function renderEveningCloseCard() {
       <p class="verdict-summary patron-verdict">${escapeHtml(patronLine)}</p>
       ${renderEpilogue(entries)}
       <p class="evening-teach">At the Perfect Seal table, the losing envelopes never open — your mistakes stay yours. Paper practice exposes everything.</p>
+      <div class="career-book" aria-label="The patron's book">
+        <span class="card-kicker">the patron's book</span>
+        <div class="career-grid">
+          <div><span>career purse</span><strong>${formatSignedDucats(career.purse)}</strong></div>
+          <div><span>evenings</span><strong>${career.evenings}</strong></div>
+          <div><span>standing</span><strong>${escapeHtml(tier.title)}</strong></div>
+          ${career.bestStreak > 1 ? `<div><span>best streak</span><strong>${career.bestStreak} evenings</strong></div>` : ''}
+        </div>
+        <p class="career-line">${escapeHtml(tier.line)}</p>
+        ${career.name == null ? `
+          <div class="name-signing">
+            <label for="agent-name">Sign the book — the patrons insist on a name:</label>
+            <div class="name-row">
+              <input id="agent-name" data-name-input type="text" maxlength="24" placeholder="a name for the stairwells" />
+              <button class="wax-button secondary" data-action="sign-name">Sign</button>
+            </div>
+          </div>` : `<p class="career-signed">signed — <strong>${escapeHtml(career.name)}</strong></p>`}
+      </div>
       <div class="verdict-actions">
+        <button class="wax-button secondary" data-action="copy-testimony">${state.testimonyCopied ? 'Copied — paste it anywhere' : 'Copy the evening’s testimony'}</button>
         ${sealCta}
         <button class="${againClass}" data-action="start-practice">Play another evening</button>
       </div>
@@ -1524,7 +1579,7 @@ function renderDock(data) {
   if (state.phase === 'no-wallet') {
     content = `
       <div class="dock-main entry-actions">
-        <div class="dock-copy"><span>sealed-bid auction</span><strong>Take a chair and write one sealed number.</strong><em>Practice free first; onchain play encrypts losing bids.</em></div>
+        <div class="dock-copy"><span>sealed-bid auction</span><strong>Take a chair and write one sealed number.</strong><em>${escapeHtml(clerkWelcome(state.career) || 'Practice free first; onchain play encrypts losing bids.')}</em></div>
         <button class="wax-button" data-action="start-practice">Practice free</button>
       </div>
     `;
@@ -1532,7 +1587,7 @@ function renderDock(data) {
   } else if (!state.account) {
     content = `
       <div class="dock-main entry-actions">
-        <div class="dock-copy"><span>sealed-bid auction</span><strong>Take a chair and write one sealed number.</strong><em>Practice free, or take the empty chair on Sepolia.</em></div>
+        <div class="dock-copy"><span>sealed-bid auction</span><strong>Take a chair and write one sealed number.</strong><em>${escapeHtml(clerkWelcome(state.career) || 'Practice free, or take the empty chair on Sepolia.')}</em></div>
         <button class="wax-button secondary" data-action="start-practice" ${isBusy() ? 'disabled' : ''}>Practice free</button>
         <button class="wax-button" data-action="connect" ${isBusy() ? 'disabled' : ''}>
           ${state.phase === 'connecting' ? 'Opening…' : 'Play onchain'}
@@ -1761,9 +1816,11 @@ async function refreshLots(preferredLotId = state.selectedLotId) {
 
     const preferred = preferredLotId != null ? candidates.find((candidate) => candidate.meta.lotId === Number(preferredLotId)) : null;
     const resumable = candidates.find((candidate) => candidate.userSeat >= 0 && !candidate.lot.settled);
+    const featuredId = featuredChainLotId(candidates.filter((c) => c.meta.directed && !c.lot.settled && c.canBid).map((c) => c.meta.lotId));
+    const featured = featuredId != null ? candidates.find((candidate) => candidate.meta.lotId === featuredId) : null;
     const joinable = candidates.find((candidate) => !candidate.lot.settled && candidate.canBid);
     const settled = candidates.find((candidate) => candidate.lot.settled);
-    const selected = preferred || resumable || joinable || settled || candidates[0];
+    const selected = preferred || resumable || featured || joinable || settled || candidates[0];
 
     const nextLotId = selected?.meta.lotId ?? null;
     if (nextLotId !== state.selectedLotId) clearLotArtifacts();
@@ -2082,6 +2139,8 @@ function startPractice() {
   clearLotArtifacts();
   state.mode = 'practice';
   state.practiceSeries = { round: 0, purse: 0, history: [] };
+  state.eveningRecorded = false;
+  state.eveningClose = false;
   state.practiceMemory = makeMemory();
   state.practice = makePracticeTable(0);
   state.phase = 'practice';
@@ -2232,6 +2291,9 @@ function commitPracticeReveal(data, winnerIndex, secondPrice) {
       delta,
       fines,
       unverifiedCheats: data.result?.resolution?.unverifiedCheats || [],
+      caughtRedHanded: (data.result?.resolution?.events || []).some((e) => e.type === 'player-caught'),
+      accusationCorrect: (data.result?.resolution?.events || []).some((e) => e.type === 'opponent-caught'),
+      accusationWrong: (data.result?.resolution?.events || []).some((e) => e.type === 'false-accusation'),
     });
   }
   state.reveal = {
@@ -2298,6 +2360,43 @@ app.addEventListener('click', async (event) => {
   if (action === 'evening-close') {
     state.eveningClose = true;
     render();
+  }
+  if (action === 'sign-name') {
+    const input = document.querySelector('[data-name-input]');
+    const name = String(input?.value || '').trim().slice(0, 24);
+    if (name) {
+      state.career = { ...state.career, name };
+      saveCareer(state.career);
+      render();
+    }
+  }
+  if (action === 'copy-testimony') {
+    const text = eveningTestimony({ series: state.practiceSeries, career: state.career, dateKey: tonightKey() });
+    navigator.clipboard?.writeText(text).then(() => {
+      state.testimonyCopied = true;
+      render();
+      setTimeout(() => { state.testimonyCopied = false; render(); }, 2600);
+    }).catch(() => {});
+  }
+  if (action === 'copy-seal-testimony') {
+    const data = state.lotData;
+    const reveal = state.reveal;
+    if (data && reveal) {
+      const evaluation = state.account ? evaluateLot(data, state.account) : null;
+      const won = evaluation?.userSeat >= 0 && reveal.winnerIndex === evaluation.userSeat;
+      const text = sealTestimony({
+        title: data.meta.title || 'a sealed lot',
+        estimate: data.meta.estimate,
+        won,
+        price: reveal.secondPrice,
+        career: state.career,
+      });
+      navigator.clipboard?.writeText(text).then(() => {
+        state.testimonyCopied = true;
+        render();
+        setTimeout(() => { state.testimonyCopied = false; render(); }, 2600);
+      }).catch(() => {});
+    }
   }
   if (action === 'evening-go-onchain') {
     leavePractice();
