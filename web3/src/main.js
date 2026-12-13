@@ -1045,10 +1045,32 @@ function renderWelcome() {
       <div class="welcome-card document-card">
         <span class="welcome-kicker">a sealed-bid auction in candlelight</span>
         <h2 class="welcome-title">The Perfect Seal</h2>
-        <p class="welcome-line">Four chairs. One object. Each player writes <strong>one secret number</strong> — what the lot is worth to them.</p>
-        <p class="welcome-line">The highest seal wins, and pays the <strong>second</strong> price. So write what it's truly worth — nothing more, nothing less.</p>
-        <p class="welcome-line is-thesis">On paper, the clerk can open every envelope. At this table, the losing seals <strong>never open</strong> — the mathematics forbids it.</p>
-        <p class="welcome-goal">Your evening: three lots. Finish with more ducats than you started, and the patrons remember your name.</p>
+        <div class="welcome-facts" role="list">
+          <div class="welcome-fact" role="listitem" style="--fact-i:0">
+            <svg class="fact-glyph" viewBox="0 0 32 32" aria-hidden="true">
+              <rect x="4" y="9" width="24" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M4 11 L16 19 L28 11" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="16" cy="16.5" r="2.6" fill="currentColor" opacity="0.85"/>
+            </svg>
+            <span>write <strong>one secret number</strong></span>
+          </div>
+          <div class="welcome-fact" role="listitem" style="--fact-i:1">
+            <svg class="fact-glyph" viewBox="0 0 32 32" aria-hidden="true">
+              <ellipse cx="16" cy="11" rx="9" ry="3.4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M7 11 v5 c0 1.9 4 3.4 9 3.4 s9 -1.5 9 -3.4 v-5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M7 16 v5 c0 1.9 4 3.4 9 3.4 s9 -1.5 9 -3.4 v-5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            <span>highest wins — pays the <strong>runner-up's</strong> price</span>
+          </div>
+          <div class="welcome-fact" role="listitem" style="--fact-i:2">
+            <svg class="fact-glyph" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 6 c5 0 8 3.2 8 7.2 c0 3.2 -2 5.2 -3.4 6.8 l1.6 6 -3.2 -1.8 -3 1.8 -3 -1.8 -3.2 1.8 1.6 -6 c-1.4 -1.6 -3.4 -3.6 -3.4 -6.8 c0 -4 3 -7.2 8 -7.2 z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M11.5 13.5 L20.5 13.5 M12.5 16.5 L19.5 16.5" stroke="currentColor" stroke-width="1.3" opacity="0.7"/>
+            </svg>
+            <span>losing seals <strong>never open</strong> — ever</span>
+          </div>
+        </div>
+        <p class="welcome-goal">three lots an evening · the patrons are watching</p>
         <div class="welcome-actions">
           <button class="wax-button" data-action="welcome-practice">Practice free — paper table</button>
           <button class="wax-button secondary" data-action="welcome-enter">Just let me look around</button>
@@ -1436,11 +1458,12 @@ function renderPracticeDock(data) {
     content = renderInterlude(data);
     note = 'the clerk steps away · what happens before the close is yours';
   } else {
+    const pips = Array.from({ length: PRACTICE_EVENING_LENGTH }, (_, i) =>
+      `<i class="pip ${i < round ? 'is-lit' : ''}" aria-hidden="true"></i>`).join('');
     content = `
-      <div class="commission-inline" role="note" aria-label="Private commission">
-        <span>your commission · what you're paid · round ${round}/${PRACTICE_EVENING_LENGTH}</span>
+      <div class="commission-inline" role="note" aria-label="Private commission, round ${round} of ${PRACTICE_EVENING_LENGTH}">
+        <span class="commission-meta"><span class="round-pips" title="evening progress — lot ${round} of ${PRACTICE_EVENING_LENGTH}">${pips}</span> your commission</span>
         <strong>${escapeHtml(patron.name)} will pay ${valuation}d for this lot.</strong>
-        ${round === 1 ? '<em class="commission-goal">Aim to finish above 0d — the patrons are watching.</em>' : ''}
       </div>
       ${firstSealGuidance() ? `<div class="coach-mark" role="note">
         <strong>Write what the fan is truly worth to you.</strong>
@@ -1458,10 +1481,10 @@ function renderPracticeDock(data) {
         <button class="wax-button" data-action="practice-seal">Seal paper bid</button>
         <button class="wax-button quiet" data-action="leave-practice">Leave practice</button>
       </div>
-      ${state.practiceCompletions === 0 ? '<div class="paper-warning">Paper practice: the clerk can open every envelope. Perfect Seal cannot.</div>' : ''}
+      ${state.practiceCompletions === 0 && round === 1 && !hasBid ? '<div class="paper-warning">Paper practice: the clerk can open every envelope. Perfect Seal cannot.</div>' : ''}
       ${state.error ? `<div class="dock-error">${escapeHtml(state.error)}</div>` : ''}
     `;
-    note = `tonight's table · same lots, same room, everywhere · appraisal ${data.meta.estimate}d`;
+    note = `tonight's table · same lots, same room, everywhere`;
   }
 
   return { content, note };
@@ -1609,7 +1632,7 @@ function renderDock(data) {
         <button class="wax-button" data-action="start-practice">Practice free</button>
       </div>
     `;
-    note = 'no wallet needed for practice · onchain play is offered after the practice evening';
+    note = 'practice needs no wallet';
   } else if (!state.account) {
     content = `
       <div class="dock-main entry-actions">
@@ -1621,7 +1644,7 @@ function renderDock(data) {
       </div>
       ${state.error ? `<div class="dock-error">${escapeHtml(state.error)}</div>` : ''}
     `;
-    note = 'practice is local · connecting is not a signature · bids are encrypted before submission';
+    note = 'connecting is not a signature · bids encrypt before submission';
   } else if (!data) {
     content = `
       <div class="dock-main">
