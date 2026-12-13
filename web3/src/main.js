@@ -15,6 +15,7 @@ import { loadCareer, saveCareer, recordPracticeEvening, recordSealResult, reputa
 import { speakClerk, prefetchClerkLine } from './clerk-voice.js';
 import { tonightKey, tonightOrdering, rngForRound, featuredChainLotId, stairwellGossip } from './tonight.js';
 import { eveningTestimony, sealTestimony } from './testimony.js';
+import { lotKeyFor, hydrateLot3d } from './lot3d.js';
 import { unlockAudio, startAmbient, playVoiceSequence, clipsForReactions, toggleMuted, isMuted, audioDebug, playSfx } from './audio.js';
 import { RIVALS, makeMemory, dealRound, resolveRound, readingLines, FINES } from './practice-game.js';
 
@@ -568,10 +569,17 @@ function renderInspectCard(data) {
   if (inspecting.kind === 'lot') {
     const patron = data.meta.patron || patronForLot(data.meta);
     const valuation = Number(data.meta.commission || commissionForLot(data.meta));
+    const lot3dKey = lotKeyFor(data.meta);
+    const objectVisual = lot3dKey
+      ? `<div class="inspect-object-3d" data-lot3d-key="${lot3dKey}">
+          ${lotArtFor(data.meta) ? `<img class="inspect-object-art" src="${lotArtFor(data.meta)}" alt="" aria-hidden="true" />` : ''}
+          <span class="inspect-object-hint">the object itself — drag to examine</span>
+        </div>`
+      : (lotArtFor(data.meta) ? `<img class="inspect-object-art" src="${lotArtFor(data.meta)}" alt="" aria-hidden="true" />` : '');
     return `
       <aside class="document-card inspect-card inspect-lot" aria-label="Lot detail">
         <button class="inspect-close" data-action="close-inspect" aria-label="Close lot detail">×</button>
-        ${lotArtFor(data.meta) ? `<img class="inspect-object-art" src="${lotArtFor(data.meta)}" alt="" aria-hidden="true" />` : ''}
+        ${objectVisual}
         <span class="card-kicker">lot ${displayLotNumeral(data)} · catalogue note</span>
         <strong>${escapeHtml(data.meta.title || 'A sealed lot')}</strong>
         <p>${escapeHtml(data.meta.note || 'The clerk has no further provenance.')}</p>
@@ -914,6 +922,7 @@ function render() {
   requestAnimationFrame(() => {
     syncStageMeasurements();
     animateScrambles();
+    hydrateLot3d();
   });
 }
 
